@@ -431,20 +431,160 @@
     root.appendChild(wrap);
   }
 
-  var CHARTS = { heldout: chartHeldout, tiers: chartTiers, proposers: chartProposers, tiles: tiles };
+  // ======== 5. one claim: two agents, mean steps with 95% CI ========
+  // src "summary": the 50 held-out episodes; src "paired": the 15 held-out episodes Opus also ran.
+  function chartClaim(root, d, ids, src) {
+    var data = src === "paired" ? d.paired_heldout_15 : (function () {
+      var o = {};
+      Object.keys(d.summary).forEach(function (k) { if (d.summary[k]["held-out"]) o[k] = d.summary[k]["held-out"]; });
+      return o;
+    })();
+    var oracle = data.oracle;
+    var box = h("div", { class: "lr-chart" });
+    root.appendChild(box);
+    var tip = new Tip(box);
+    var svgHost = h("div");
+    box.appendChild(svgHost);
+    responsive(svgHost, function (W) {
+      clear(svgHost);
+      var narrow = W < 520;
+      var left = narrow ? 8 : 200,
+        right = 14,
+        rowH = narrow ? 48 : 36,
+        top = 6;
+      var H = top + ids.length * rowH + 34;
+      var svg = s("svg", { width: W, height: H, role: "img", "aria-label": "Mean steps to solve, " + (src === "paired" ? "15 matched held-out episodes" : "50 held-out episodes") + ", with 95% confidence intervals" });
+      svgHost.appendChild(svg);
+      var x0 = left,
+        x1 = W - right;
+      var x = function (v) { return x0 + (v / 100) * (x1 - x0); };
+      var g = s("g", {}, svg);
+      xAxis(g, x, top, top + ids.length * rowH + 4, [0, 20, 40, 60, 80, 100]);
+      if (oracle) {
+        s("line", { x1: x(oracle.mean), x2: x(oracle.mean), y1: top, y2: top + ids.length * rowH + 4, stroke: "var(--lr-muted)", "stroke-width": 1, "stroke-dasharray": "3 3" }, g);
+        s("text", { x: x(oracle.mean) + 4, y: top + 10, "font-size": 10.5, fill: "var(--lr-muted)", text: "oracle " + f1(oracle.mean) }, g);
+      }
+      ids.forEach(function (id, i) {
+        var r = data[id];
+        var cy = top + i * rowH + (narrow ? 32 : rowH / 2);
+        var col = GROUP[groupOf(id)].color;
+        var hit = s("rect", { x: 0, y: top + i * rowH, width: W, height: rowH, rx: 4 }, g);
+        bindHit(hit, tip, function (t) {
+          t.appendChild(h("div", { class: "lr-tip-v", text: f1(r.mean) + " steps" }));
+          t.appendChild(h("div", { class: "lr-tip-k", text: label(d, id) }));
+          tipRow(t, null, f1(r.ci[0]) + "–" + f1(r.ci[1]), "95% CI");
+          tipRow(t, null, r.solved + "/" + r.n, "solved");
+        });
+        s("text", { x: narrow ? x0 : left - 12, y: narrow ? cy - 15 : cy + 4, "text-anchor": narrow ? "start" : "end", "font-size": 12.5, "font-weight": id === "search_eig_learned" ? 600 : 400, fill: "var(--lr-ink)", text: label(d, id), "pointer-events": "none" }, g);
+        s("line", { x1: x(r.ci[0]), x2: x(r.ci[1]), y1: cy, y2: cy, stroke: col, "stroke-width": 2, "stroke-linecap": "round", "pointer-events": "none" }, g);
+        s("circle", { cx: x(r.mean), cy: cy, r: 5.5, fill: col, stroke: "var(--lr-surface)", "stroke-width": 2, "pointer-events": "none" }, g);
+        var txt = f1(r.mean) + " steps · " + r.solved + "/" + r.n + " solved";
+        if (narrow) s("text", { x: W - right, y: cy - 15, "text-anchor": "end", "font-size": 11.5, fill: "var(--lr-ink-2)", text: txt, "pointer-events": "none" }, g);
+        else {
+          var tx = x(r.ci[1]) + 8,
+            anchor = "start";
+          if (tx + txt.length * 6.2 > W) {
+            tx = x(r.ci[0]) - 8;
+            anchor = "end";
+          }
+          s("text", { x: tx, y: cy + 4, "text-anchor": anchor, "font-size": 11.5, fill: "var(--lr-ink-2)", text: txt, "pointer-events": "none" }, g);
+        }
+      });
+      s("text", { x: (x0 + x1) / 2, y: H - 2, "text-anchor": "middle", "font-size": 11, fill: "var(--lr-muted)", text: "Mean steps (failure = 100), 95% bootstrap CI · fewer is better" }, g);
+    });
+    root.appendChild(tableView("Mean steps", ["Agent", "Mean steps", "95% CI", "Solved", "Episodes"], ids.concat(oracle ? ["oracle"] : []).map(function (id) {
+      var r = data[id];
+      return [label(d, id), f1(r.mean), f1(r.ci[0]) + "–" + f1(r.ci[1]), r.solved + "/" + r.n, String(r.n) + (src === "paired" ? " (matched)" : " (held-out)")];
+    })));
+  }
+
+  // ======== 6. per-family breakdown on held-out families (from extra.json) ========
+  var FAMILY_SERIES = [
+    ["search_eig_learned", "var(--lr-s1)"],
+    ["search_eig", "var(--lr-s3)"],
+    ["reflection", "var(--lr-s2)"],
+    ["oracle", "var(--lr-none)"],
+  ];
+  function chartFamilies(root, d, extra) {
+    var fams = extra.families_heldout;
+    var names = Object.keys(fams);
+    var pretty = function (f) { return f.replace(/_/g, " "); };
+    root.appendChild(legend(FAMILY_SERIES.map(function (p) { return [label(d, p[0]), p[1]]; })));
+    var box = h("div", { class: "lr-chart" });
+    root.appendChild(box);
+    var tip = new Tip(box);
+    var svgHost = h("div");
+    box.appendChild(svgHost);
+    responsive(svgHost, function (W) {
+      clear(svgHost);
+      var narrow = W < 520;
+      var left = narrow ? 8 : 130,
+        right = 14,
+        rowH = narrow ? 44 : 30,
+        top = 6;
+      var H = top + names.length * rowH + 34;
+      var svg = s("svg", { width: W, height: H, role: "img", "aria-label": "Mean steps per held-out family, 10 seeds each" });
+      svgHost.appendChild(svg);
+      var x0 = left,
+        x1 = W - right;
+      var x = function (v) { return x0 + (v / 100) * (x1 - x0); };
+      var g = s("g", {}, svg);
+      xAxis(g, x, top, top + names.length * rowH + 4, [0, 20, 40, 60, 80, 100]);
+      names.forEach(function (f, i) {
+        var cy = top + i * rowH + (narrow ? 30 : rowH / 2);
+        s("text", { x: narrow ? x0 : left - 12, y: narrow ? cy - 13 : cy + 4, "text-anchor": narrow ? "start" : "end", "font-size": 12, fill: "var(--lr-ink)", text: pretty(f), "pointer-events": "none" }, g);
+        var vals = FAMILY_SERIES.map(function (p) { return fams[f][p[0]] ? fams[f][p[0]].mean : null; }).filter(function (v) { return v != null; });
+        s("line", { x1: x(Math.min.apply(null, vals)), x2: x(Math.max.apply(null, vals)), y1: cy, y2: cy, stroke: "var(--lr-axis)", "stroke-width": 1.5 }, g);
+        FAMILY_SERIES.forEach(function (p) {
+          var r = fams[f][p[0]];
+          if (!r) return;
+          var c = s("circle", { cx: x(r.mean), cy: cy, r: 5, fill: p[1], stroke: "var(--lr-surface)", "stroke-width": 1.5 }, g);
+          c.setAttribute("pointer-events", "none");
+        });
+        var hit = s("rect", { x: 0, y: top + i * rowH, width: W, height: rowH, rx: 4 }, g);
+        bindHit(hit, tip, function (t) {
+          t.appendChild(h("div", { class: "lr-tip-v", text: pretty(f) }));
+          FAMILY_SERIES.forEach(function (p) {
+            var r = fams[f][p[0]];
+            if (r) tipRow(t, p[1], f1(r.mean), label(d, p[0]) + " (n=" + r.n + ")");
+          });
+        });
+      });
+      s("text", { x: (x0 + x1) / 2, y: H - 2, "text-anchor": "middle", "font-size": 11, fill: "var(--lr-muted)", text: "Mean steps per family (10 seeds each; failure = 100)" }, g);
+    });
+    root.appendChild(tableView("Mean steps per held-out family", ["Family"].concat(FAMILY_SERIES.map(function (p) { return label(d, p[0]); })).concat(["Claude Opus 5.5 (n=3)"]), names.map(function (f) {
+      return [pretty(f)].concat(FAMILY_SERIES.map(function (p) { return fams[f][p[0]] ? f1(fams[f][p[0]].mean) : "–"; })).concat([fams[f].policy_opus ? f1(fams[f].policy_opus.mean) : "–"]);
+    })));
+  }
+
+  var CHARTS = {
+    heldout: chartHeldout,
+    tiers: chartTiers,
+    proposers: chartProposers,
+    tiles: tiles,
+    "claim-scorer": function (root, d) { chartClaim(root, d, ["search_eig", "search_eig_learned"], "summary"); },
+    "claim-reflection": function (root, d) { chartClaim(root, d, ["reflection", "search_eig_learned"], "summary"); },
+    "claim-opus": function (root, d) { chartClaim(root, d, ["policy_opus", "search_eig_learned"], "paired"); },
+    families: chartFamilies,
+  };
+  var NEEDS_EXTRA = { families: 1 };
+
+  function getJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(r.status + " " + url);
+      return r.json();
+    });
+  }
 
   function init() {
     var nodes = document.querySelectorAll("[data-lr-chart]");
     Array.prototype.forEach.call(nodes, function (el) {
       var base = el.getAttribute("data-base");
-      fetch(base + "results.json")
-        .then(function (r) {
-          if (!r.ok) throw new Error(r.status);
-          return r.json();
-        })
-        .then(function (d) {
+      var kind = el.getAttribute("data-lr-chart");
+      Promise.all([getJSON(base + "results.json"), NEEDS_EXTRA[kind] ? getJSON(base + "extra.json") : null])
+        .then(function (res) {
           clear(el);
-          CHARTS[el.getAttribute("data-lr-chart")](el, d);
+          CHARTS[kind](el, res[0], res[1]);
         })
         .catch(function (e) {
           el.textContent = "Could not load the chart data (" + e.message + ").";
