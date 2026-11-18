@@ -2,6 +2,16 @@
  "_source": "derived from hypo/results/agents.jsonl: failures count as 100; paired differences use the method of hypo/scripts/paired_diff.py (5000 bootstrap resamples, 95% CI)",
  "paired_heldout": [
   {
+   "a": "search_eig",
+   "b": "search_map",
+   "n": 50,
+   "mean": -18.5,
+   "ci": [
+    -25.1,
+    -12.2
+   ]
+  },
+  {
    "a": "search_eig_learned",
    "b": "search_eig",
    "n": 50,

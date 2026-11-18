@@ -1,0 +1,383 @@
+---
+layout: lr
+title: Learning the Rules
+description: A neuro-symbolic agent that discovers hidden world mechanisms by keeping competing executable hypotheses and choosing the experiments that tell them apart.
+img: assets/img/learning-the-rules/card.png
+importance: 1
+category: work
+# Links. Leave a value empty to hide its button.
+report_url: /assets/pdf/learning-the-rules.pdf
+code_url: https://github.com/yuan-w-gao/hypo
+---
+{% assign lr_data = '/assets/learning-the-rules/data/' | relative_url %}
+{% assign report = page.report_url | relative_url %}
+<div class="lr" data-base="{{ lr_data }}">
+
+<header class="lr-nav" data-nav>
+  <div class="lr-nav-in">
+    <a class="lr-brand" href="#overview">LEARNING THE RULES</a>
+    <button class="lr-menu" type="button" aria-expanded="false" aria-controls="lr-links" data-menu>Menu</button>
+    <nav class="lr-links" id="lr-links" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#problem">The Problem</a>
+      <a href="#lab">Interactive Lab</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+    </nav>
+    {% if page.report_url %}<a class="lr-paper" href="{{ report }}">Read the Paper</a>{% endif %}
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="lr-hero" id="overview">
+  <div class="lr-wrap">
+    <div class="lr-hero-grid">
+      <div>
+        <p class="lr-eyebrow">Neuro-symbolic world model discovery</p>
+        <h1>Learning the Rules</h1>
+        <p class="lr-sub">A world may admit many explanations. The challenge is knowing which one to test.</p>
+        <div class="lr-prose">
+          <p>We build an agent that discovers hidden rules in interactive environments by combining grammar-constrained program search, active experimentation, and a fine-tuned language model.</p>
+          <p>Instead of generating a single explanation, the agent maintains competing executable hypotheses, predicts their consequences, and chooses actions that distinguish them.</p>
+        </div>
+        <div class="lr-cta">
+          <a class="lr-btn primary" href="#lab" data-open-lab>Explore the Agent</a>
+          <a class="lr-btn" href="#method">How It Works</a>
+        </div>
+        <div class="lr-cta-cap">Interactive episode replays · Executable world models · Verifier-guided LLM post-training</div>
+      </div>
+      <div class="lr-preview" data-hero data-episode="lamp_gate-0" data-agent="search_eig_learned">
+        <div class="lr-preview-head"><span>WORLD / lamp_gate-0</span><span class="rec">RECORDED EPISODE</span></div>
+        <div class="lr-preview-body">
+          <div class="lr-preview-grid" data-hero-grid><div class="lr-loading">Loading the recorded episode…</div></div>
+          <div class="lr-preview-side" data-hero-side aria-live="polite"></div>
+        </div>
+        <div class="lr-overlay" data-hero-overlay aria-live="polite"></div>
+        <div class="lr-preview-foot">
+          <span data-hero-foot>Understanding the mechanism required an experiment, not just a plausible guess.</span>
+          <span style="display:flex;gap:12px;align-items:center"><span class="lr-steps-dots" data-hero-dots aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button class="lr-btn small" type="button" data-hero-replay>Replay</button></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lr-metrics">
+      <div class="lr-metric"><div class="lr-metric-v">48 / 50</div><div class="lr-metric-k">Held-out worlds solved</div></div>
+      <div class="lr-metric"><div class="lr-metric-v">37.4</div><div class="lr-metric-k">Mean actions per episode</div></div>
+      <div class="lr-metric"><div class="lr-metric-v">8B</div><div class="lr-metric-k">Fine-tuned hypothesis scorer</div></div>
+      <div class="lr-metric"><div class="lr-metric-v">5</div><div class="lr-metric-k">Unseen mechanism families</div></div>
+    </div>
+    <div class="lr-metric-note">Evaluation: 50 held-out episodes · 100-action budget · Failed episodes count as 100 actions</div>
+  </div>
+</section>
+
+<!-- ============ 01 PROBLEM ============ -->
+<section class="lr-section" id="problem">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">01 / The Problem</p>
+    <h2 class="lr-h2">The same history can support different rules.</h2>
+    <div class="lr-prose lr-read">
+      <p>Imagine entering a world with a locked door, several switches, and a pressure plate.</p>
+      <p>You can observe where objects are, which lights are on, and whether the door is open. But you are not told what causes these things to change.</p>
+      <p>A switch may open the door directly. It may activate a lamp that enables another event. Or the door may open only after a particular sequence of interactions.</p>
+      <p>Several explanations can be compatible with everything you have seen.</p>
+      <p><strong>The question is not merely which rule fits the observations. It is which action would make the competing rules disagree.</strong></p>
+    </div>
+    <div data-problem data-episode="lamp_gate-0" data-agent="search_eig_learned"><div class="lr-loading">Loading…</div></div>
+    <blockquote class="lr-quote">A useful experiment is one that different explanations expect to answer differently. Its value comes from the uncertainty it can resolve.</blockquote>
+  </div>
+</section>
+
+<!-- ============ 02 LAB ============ -->
+<section class="lr-section" id="lab">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">02 / Interactive Lab</p>
+    <h2 class="lr-h2">Watch an agent learn the rules.</h2>
+    <div class="lr-prose lr-read">
+      <p>Explore a recorded episode step by step. Inspect the world, the agent's competing hypotheses, the experiments it considers, and the observations that change its beliefs.</p>
+      <p>Every state, decision, and outcome is reproduced from an actual agent run.</p>
+    </div>
+    <p class="lr-cta-cap">Start with lamp_gate-0, then compare what happens when learned hypothesis scoring is removed.</p>
+    <div class="lr-lab" data-lab tabindex="-1"><div class="lr-loading">Loading the lab…</div></div>
+  </div>
+</section>
+
+<!-- ============ 03 CLOSER LOOK ============ -->
+<section class="lr-section" id="closer">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">03 / A Closer Look</p>
+    <h2 class="lr-h2">One observation can eliminate hundreds of explanations.</h2>
+    <div class="lr-prose lr-read">
+      <p>In <code>lamp_gate-0</code>, the agent initially considers many mechanisms that fit its observations.</p>
+      <p>The learned scorer makes some explanations more plausible than others, but the evidence remains incomplete.</p>
+      <p>After activating the switch, the agent observes that a lamp turns on while the door stays closed. That observation shifts attention toward rules involving a different triggering event.</p>
+      <p>At step 18, the agent bumps into the door.</p>
+      <p>The door opens.</p>
+      <p>In one observation, <strong>276 of 300 candidate hypotheses are eliminated</strong>.</p>
+      <p>The crucial advance is not that the agent has guessed the hidden program. It has performed an action that makes many competing programs predict different outcomes.</p>
+    </div>
+    <div class="lr-micro" data-micro><div class="lr-loading">Loading…</div></div>
+  </div>
+</section>
+
+<!-- ============ 04 COUNTEREXAMPLE ============ -->
+<section class="lr-section" id="counterexample">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">04 / When Learning Misleads</p>
+    <h2 class="lr-h2">A confident prior can make the wrong experiment look right.</h2>
+    <div class="lr-prose lr-read">
+      <p>The learned scorer is not an oracle.</p>
+      <p>In <code>leave_plate-0</code>, the true mechanism opens the door three steps after the agent leaves a pressure plate, provided a lamp is lit.</p>
+      <p>The scorer instead favors explanations resembling mechanisms it encountered during training. Its highest-ranked initial explanation receives 68% of the belief weight, even though it does not describe the true rule.</p>
+      <p>That preference changes the planner's estimates of which experiments are worth performing.</p>
+      <p>The agent spends additional actions investigating the wrong kinds of dependencies.</p>
+      <p><strong>The result is a useful failure case: information gain is only as good as the beliefs used to calculate it.</strong></p>
+    </div>
+    <div data-duo data-episode="leave_plate-0"><div class="lr-loading">Loading…</div></div>
+    <blockquote class="lr-quote">Learned preferences can reduce search cost, but they can also suppress experiments that would reveal their own errors.</blockquote>
+  </div>
+</section>
+
+<!-- ============ 05 METHOD ============ -->
+<section class="lr-section" id="method">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">05 / Method</p>
+    <h2 class="lr-h2">A language model does not need to invent the rules.</h2>
+    <div class="lr-prose lr-read">
+      <p>Our architecture separates three tasks that are often assigned to a single language model.</p>
+      <p>A formal grammar defines which mechanisms can exist.</p>
+      <p>Symbolic execution determines which mechanisms remain compatible with observed behavior.</p>
+      <p>A fine-tuned language model estimates which of those mechanisms deserve attention.</p>
+      <p>The agent then chooses experiments using the predictions of its remaining candidates.</p>
+      <p>This separation makes the reasoning process executable, inspectable, and testable.</p>
+    </div>
+    <div data-pipe><div class="lr-loading">Loading…</div></div>
+    <blockquote class="lr-quote">The grammar supplies possible explanations. The language model supplies preferences. The world supplies evidence.</blockquote>
+  </div>
+</section>
+
+<!-- ============ 06 POST-TRAINING ============ -->
+<section class="lr-section" id="training">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">06 / LLM Post-Training</p>
+    <h2 class="lr-h2">Teaching a model which explanations to trust.</h2>
+    <div class="lr-prose lr-read">
+      <p>A grammar can generate many programs that agree with a short interaction history.</p>
+      <p>Most are coincidences.</p>
+      <p>A rule may fit simply because its triggering event has never been tested, or because an irrelevant condition happened to remain false.</p>
+      <p>Our scorer is trained to distinguish behaviorally correct mechanisms from these plausible but incorrect alternatives.</p>
+      <p>Instead of relying on manually written labels, we generate supervision by executing candidate programs against the known simulator during training.</p>
+    </div>
+    <div class="lr-train">
+      <div class="lr-tpipe">
+        <div class="lr-tstage"><div class="n">A</div><h4>COLLECT HISTORIES</h4><p>Run symbolic agents on development worlds and save informative observation snapshots.</p><div class="det">1,200 training episodes</div></div>
+        <div class="lr-tstage"><div class="n">B</div><h4>GENERATE CANDIDATES</h4><p>Enumerate programs consistent with the observed history.</p><div class="det">Up to 300 candidates per snapshot</div></div>
+        <div class="lr-tstage"><div class="n">C</div><h4>VERIFY BEHAVIOR</h4><p>Compare candidate programs against the true mechanism using simulated behavior.</p><div class="det">Correct candidates, hard negatives, and random negatives</div></div>
+        <div class="lr-tstage"><div class="n">D</div><h4>FINE-TUNE QWEN3-8B</h4><p>Train a binary hypothesis judge using LoRA.</p><div class="det">Approximately 16,000 training examples</div></div>
+      </div>
+      <table class="lr-ttable">
+        <caption class="lr-label">Scorer training</caption>
+        <thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><td>Base model</td><td>Qwen3-8B</td></tr>
+          <tr><td>Fine-tuning</td><td>LoRA</td></tr>
+          <tr><td>Rank</td><td>16</td></tr>
+          <tr><td>Alpha</td><td>32</td></tr>
+          <tr><td>Dropout</td><td>0.05</td></tr>
+          <tr><td>Optimizer</td><td>AdamW</td></tr>
+          <tr><td>Learning rate</td><td>1e-4</td></tr>
+          <tr><td>Training steps</td><td>Approximately 500</td></tr>
+          <tr><td>Training hardware</td><td>One A100</td></tr>
+          <tr><td>Inference</td><td>vLLM with batched next-token scoring</td></tr>
+          <tr><td>Scoring budget</td><td>Up to 10 scorer calls per episode</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lr-why2">
+      <div class="lr-prose">
+        <h3 class="lr-h3">Why a classifier rather than a rule writer?</h3>
+        <p>The scorer solves a narrower problem than direct program generation.</p>
+        <p>It does not need to construct a complete mechanism from scratch. The grammar already provides syntactically valid, executable candidates.</p>
+        <p>The model only needs to identify which candidates are plausible given the world and the observed history.</p>
+        <p>That task can be supervised using behavioral verification, and its outputs can be checked through subsequent experiments.</p>
+      </div>
+      <div>
+        <div class="lr-yesno" aria-label="Scorer prompt structure">
+          <div>World: objects, positions, visible state</div>
+          <div>History: actions and what changed</div>
+          <div>Candidate mechanism: <span style="color:var(--blue)">When the agent bumps into D1, if L1.on is true, set D1.open to true.</span></div>
+          <div class="q">Is this the true mechanism? Answer:</div>
+          <div>next token → <span class="y">yes</span> / <span class="no">no</span></div>
+          <div style="margin-top:8px;color:var(--text-3)">score = log p(yes) − log p(no)</div>
+        </div>
+        <p class="lr-caption">The learned model changes the ranking of candidate explanations, not the laws of the simulator.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 RESULTS ============ -->
+<section class="lr-section" id="results">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">07 / Results</p>
+    <h2 class="lr-h2">The architecture matters as much as the model.</h2>
+    <div class="lr-prose lr-read">
+      <p>We evaluate the agent on five held-out mechanism families that were excluded from scorer training and development.</p>
+      <p>The tests ask whether the system can solve new compositions of familiar rule primitives, not whether it can discover entirely new kinds of physical interaction.</p>
+      <p>The results distinguish three contributions: explicit world models, active experiment selection, and learned hypothesis ranking.</p>
+    </div>
+    <div class="lr-chart" data-chart="heldout"><div class="lr-loading">Loading…</div></div>
+    <div class="lr-res-grid" style="margin-top:72px">
+      <div class="lr-chart" data-chart="ablation" style="margin-top:0"></div>
+      <div class="lr-chart" data-chart="frontier" style="margin-top:0"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 RULE GENERATION ============ -->
+<section class="lr-section" id="generation">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">08 / Direct Rule Generation</p>
+    <h2 class="lr-h2">A consistent explanation is not necessarily the correct one.</h2>
+    <div class="lr-prose lr-read">
+      <p>We also trained language models to write the hidden rules directly.</p>
+      <p>Supervised fine-tuning taught the model to produce the rule language and reproduce familiar mechanisms. Reinforcement learning rewarded generated programs according to their behavior in the simulator.</p>
+      <p>Yet on unfamiliar mechanisms, the models frequently produced programs that agreed with the observed history without correctly predicting future behavior.</p>
+      <p>This is not merely a failure of syntax.</p>
+      <p>It reflects a deeper problem: the past may not contain enough information to distinguish several possible worlds.</p>
+    </div>
+    <div class="lr-chart" data-chart="proposers"></div>
+    <div class="lr-callout">For Claude Opus 5.5, <b>99%</b> of generated rules were consistent with the observed history, but only <b>10%</b> were behaviorally correct on held-out mechanisms.</div>
+    <div class="lr-cols2">
+      <div class="lr-prose">
+        <h3 class="lr-h3">Why doesn't more training solve the problem?</h3>
+        <p>The reinforcement-learning reward gives partial credit for matching the observed history.</p>
+        <p>That signal is easier to satisfy than identifying the true behavior of the world.</p>
+        <p>In the expanded-data experiments, GRPO improved held-out history consistency, but the change in behavioral correctness was too small to establish a reliable gain.</p>
+        <p>A model can learn to produce better-fitting explanations without learning which experiment would disprove them.</p>
+      </div>
+      <div>
+        <blockquote class="lr-quote" style="margin-top:0">When evidence is insufficient, a better prior can help choose among possibilities. It cannot replace an observation that has never been made.</blockquote>
+        <p class="lr-footnote">Rule-generation correctness is measured by a bounded verifier using probe walks and product-state search. The held-out rule-generation evaluation contains 100 snapshots.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 FORMAL ============ -->
+<section class="lr-section" id="formal">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">09 / Formal Perspective</p>
+    <h2 class="lr-h2">From a grammar of rules to a language of behavior.</h2>
+    <div class="lr-prose lr-read">
+      <p>The grammar defines a set of executable programs.</p>
+      <p>Each program induces a transition system describing how the world changes in response to actions.</p>
+      <p>Because the benchmark has finite effective state, the action sequences that reach the goal form a regular language.</p>
+      <p>This gives the agent a precise way to compare hypotheses: two programs are distinguishable when some action sequence produces different observable outcomes under them.</p>
+      <p><strong>The search for the right experiment becomes a search for a distinguishing sequence.</strong></p>
+    </div>
+    <div class="lr-fsm" data-fsm></div>
+    <details class="lr-tech-note">
+      <summary>The connection to automata theory</summary>
+      <p>For a finite-state world model, goal-reaching action sequences are recognized by a finite automaton.</p>
+      <p>Two candidate models can be compared by exploring pairs of states in their product system.</p>
+      <p>If their observations differ along a reachable pair, the corresponding action sequence distinguishes the models.</p>
+      <p>Our practical planner uses bounded candidate sets and a finite menu of macro-experiments rather than an exhaustive product-automaton search at every decision.</p>
+    </details>
+    <p class="lr-closing">The formal language is not only a constraint on what the agent may propose. It is what makes proposed explanations executable and experimentally distinguishable.</p>
+  </div>
+</section>
+
+<!-- ============ 10 IMPLEMENTATION ============ -->
+<section class="lr-section" id="implementation">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">10 / Implementation</p>
+    <h2 class="lr-h2">From executable rules to efficient inference.</h2>
+    <div class="lr-prose lr-read">
+      <p>The agent combines symbolic simulation, grammar-constrained search, language-model post-training, and repeated decision-making within a tight interaction budget.</p>
+      <p>The engineering challenge is to make each component efficient enough to operate inside an episode rather than only in an offline analysis.</p>
+    </div>
+    <div class="lr-cards4">
+      <article class="lr-card"><h3>Grammar-constrained program search</h3>
+        <p>Candidate mechanisms are assembled from a compact rule language and checked against observed behavior.</p>
+        <p>Bitset-based filtering accelerates the elimination of inconsistent rules, while bounded search keeps the candidate pool manageable during interaction.</p>
+        <ul><li>Up to 300 retained candidates</li><li>History-consistency filtering</li><li>Executable rule programs</li></ul></article>
+      <article class="lr-card"><h3>Active experimentation</h3>
+        <p>The planner evaluates macro-actions by simulating them under competing candidate mechanisms.</p>
+        <p>It chooses between gathering information and pursuing the goal, and replans when an observation contradicts its predicted trajectory.</p>
+        <ul><li>Information gain</li><li>Goal probability</li><li>Cost-aware macro-actions</li></ul></article>
+      <article class="lr-card"><h3>Verifier-guided model training</h3>
+        <p>The true simulator provides behavioral supervision for candidate-rule evaluation.</p>
+        <p>A LoRA adapter turns Qwen3-8B into a hypothesis judge, distinguishing correct mechanisms from plausible coincidences.</p>
+        <ul><li>LoRA rank 16</li><li>Approximately 16K training examples</li><li>Single-A100 training</li></ul></article>
+      <article class="lr-card"><h3>Batched LLM scoring with vLLM</h3>
+        <p>The scorer uses the log probabilities of two answer tokens rather than generating long explanations.</p>
+        <p>Candidate prompts share a common world and history prefix, allowing batched inference with prefix caching.</p>
+        <ul><li>Next-token log-odds</li><li>Shared-prefix caching</li><li>At most 10 scorer calls per episode</li></ul></article>
+    </div>
+    <div class="lr-arch" data-arch></div>
+    <p class="lr-caption">The language model is trained offline and queried selectively during interaction. The simulator, search procedure, and planner remain explicit components.</p>
+  </div>
+</section>
+
+<!-- ============ 11 SCOPE ============ -->
+<section class="lr-section" id="scope">
+  <div class="lr-wrap">
+    <p class="lr-eyebrow">11 / Scope</p>
+    <h2 class="lr-h2">What the experiments establish—and what they do not.</h2>
+    <div class="lr-scope-blocks">
+      <section><div class="lr-label">Generalization</div>
+        <p>The benchmark is deliberately controlled.</p>
+        <p>Its environments are small, deterministic grid worlds whose hidden mechanisms are assembled from a known family of rule primitives.</p>
+        <p>The held-out tests require generalization to new combinations of these primitives. They do not establish the ability to invent mechanisms outside the search grammar.</p></section>
+      <section><div class="lr-label">Approximation</div>
+        <p>The agent also uses a bounded candidate pool, approximate belief weights, and bounded behavioral verification.</p>
+        <p>These choices make the system practical, but they prevent claims of exhaustive rule identification.</p></section>
+      <section><div class="lr-label">Evaluation scope</div>
+        <p>Finally, the matched Claude Opus evaluation uses only 15 episodes. The result supports competitive performance in this setting, not general equivalence between models.</p></section>
+    </div>
+    <p class="lr-closing">The contribution is a demonstrated architecture for testable world-model discovery, not a universal solution to unknown dynamics.</p>
+  </div>
+</section>
+
+<!-- ============ TAKEAWAY ============ -->
+<section class="lr-end">
+  <div class="in">
+    <p class="lr-eyebrow">The Central Idea</p>
+    <h2>Don't just predict the rule. Find the experiment that tests it.</h2>
+    <p>A grammar makes explanations executable.</p>
+    <p>A language model makes them easier to prioritize.</p>
+    <p>An experiment determines which explanations survive.</p>
+    <p style="margin-top:1em">Together, these components turn uncertain observations into a process of model construction, prediction, and revision.</p>
+    <div class="lr-cta">
+      <a class="lr-btn primary" href="#lab" data-open-lab>Explore an Episode</a>
+      {% if page.report_url %}<a class="lr-btn" href="{{ report }}">Read the Technical Report</a>{% endif %}
+      {% if page.code_url %}<a class="lr-btn" href="{{ page.code_url }}">View Source Code</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="lr-foot">
+  <div class="lr-wrap">
+    <div class="lr-foot-in">
+      <div>
+        <div class="b">LEARNING THE RULES</div>
+        <div>A neuro-symbolic study of active world-model discovery.</div>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#lab">Interactive Lab</a>
+        {% if page.report_url %}<a href="{{ report }}">Technical Report</a>{% endif %}
+        {% if page.code_url %}<a href="{{ page.code_url }}">Source Code</a>{% endif %}
+        <a href="#method">Methodology</a>
+        <a href="{{ '/projects/' | relative_url }}">All projects</a>
+      </nav>
+    </div>
+    <div class="line">Research project · Grammar-constrained search · LLM post-training · Active experimentation</div>
+  </div>
+</footer>
+
+<div class="lr-tip" data-tip hidden></div>
+</div>
