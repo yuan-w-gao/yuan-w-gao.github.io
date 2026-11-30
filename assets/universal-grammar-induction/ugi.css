@@ -26,7 +26,7 @@
   --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
   --r: 12px;
   --pad: 48px;
-  --wide: 1240px;
+  --wide: 1080px;
   --read: 720px;
 }
 
@@ -52,9 +52,9 @@ body.ugi-body {
 .ugi-wrap { max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
 .ugi-read { max-width: var(--read); }
 .ugi-mt { margin-top: 72px; }
-.ugi-section { padding: 128px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 60px; }
+.ugi-section { padding: 128px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 100px; }
 .ugi-eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: 0.12em; color: var(--text-3); text-transform: uppercase; margin: 0 0 18px; }
-.ugi-h2 { font-size: 44px; line-height: 1.15; margin-bottom: 28px !important; max-width: 920px; }
+.ugi-h2 { font-size: 40px; line-height: 1.15; margin-bottom: 28px !important; max-width: 860px; }
 .ugi-h3 { font-size: 25px; line-height: 1.3; margin: 0 0 12px !important; }
 .ugi-prose p { margin: 0 0 1.05em; color: var(--text-2); }
 .ugi-prose strong { color: var(--text); font-weight: 500; }
@@ -96,9 +96,9 @@ body.ugi-body {
 .ugi-tag.lav { color: var(--lav); border-color: rgba(196, 172, 245, 0.4); }
 
 /* ---------- hero ---------- */
-.ugi-hero { padding: 118px 0 72px; min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
-.ugi-hero-grid { display: grid; grid-template-columns: 48fr 52fr; gap: 56px; align-items: center; }
-.ugi-hero h1 { font-size: 76px; line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 22px; }
+.ugi-hero { padding: 150px 0 72px; min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
+.ugi-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.ugi-hero h1 { font-size: 50px; line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 24px; }
 .ugi-sub { font-size: 21px; line-height: 1.45; color: var(--text); margin: 0 0 22px; font-weight: 500; }
 .ugi-cta { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 28px 0 14px; }
 .ugi-cta-cap { font: 400 12px/1.5 var(--mono); color: var(--text-3); }
@@ -237,7 +237,7 @@ body.ugi-body {
 @media (max-width: 1100px) {
   .ugi-links { display: none; }
   .ugi-menu { display: inline-block; }
-  .ugi-links.open { display: flex; position: absolute; top: 60px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--graphite); border-bottom: 1px solid var(--line); padding: 8px var(--pad) 14px; }
+  .ugi-links.open { display: flex; position: absolute; top: 96px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--graphite); border-bottom: 1px solid var(--line); padding: 8px var(--pad) 14px; }
   .ugi-links.open a { padding: 10px 0; }
   .ugi-cols2 { grid-template-columns: 1fr; }
 }
@@ -245,8 +245,8 @@ body.ugi-body {
   :root { --pad: 16px; }
   body.ugi-body { font-size: 16px; }
   .ugi-section { padding: 80px 0; }
-  .ugi-hero { padding-top: 96px; min-height: 0; }
-  .ugi-hero h1 { font-size: 46px; }
+  .ugi-hero { padding-top: 128px; min-height: 0; }
+  .ugi-hero h1 { font-size: 36px; }
   .ugi-h2 { font-size: 31px; }
   .ugi-h3, .ugi-chart-h { font-size: 22px; }
   .ugi-sub { font-size: 18px; }
@@ -418,4 +418,70 @@ body.ugi-body {
   .ugi-ex-foot { padding: 12px 16px; }
   .ugi-formula code.big { font-size: 15px; white-space: normal; }
   .ugi-spec { padding: 16px; }
+}
+
+/* ---------- site bar (links back to the rest of the website) ---------- */
+.ugi-site { border-bottom: 1px solid var(--line-soft); background: #0b0d10; }
+.ugi-site-in { display: flex; align-items: center; gap: 24px; height: 36px; max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
+.ugi-home { font-size: 13.5px; font-weight: 500; color: var(--text) !important; text-decoration: none !important; white-space: nowrap; }
+.ugi-site-links { display: flex; gap: 18px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.ugi-site-links::-webkit-scrollbar { display: none; }
+.ugi-site-links a { font-size: 13px; color: var(--text-3); text-decoration: none; white-space: nowrap; }
+.ugi-site-links a:hover, .ugi-site-links a.cur { color: var(--text); }
+@media (max-width: 767px) {
+  .ugi-site-in { gap: 14px; }
+  .ugi-site-links { gap: 12px; }
+  .ugi-home { font-size: 12.5px; }
+}
+
+/* ---------- redesign: hero chart, where-knowledge-goes, heatmap, recipe ---------- */
+.ugi-preview { min-height: 0; }
+.ugi-preview-stage { min-height: 0; padding: 14px 0 6px; }
+.ugi-preview-stage svg { max-height: none; }
+.ugi-chart .draw, .ugi-preview .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ugi-draw 1.6s 0.3s ease-out forwards; }
+@keyframes ugi-draw { to { stroke-dashoffset: 0; } }
+.ugi-preview .tk { fill: var(--text-3); font: 400 12px var(--mono); }
+.ugi-preview .grid { stroke: var(--line-soft); }
+.ugi-preview .ref { stroke: var(--text-3); stroke-dasharray: 5 4; }
+.ugi-preview .ref-t { fill: var(--text-3); font: 400 11px var(--mono); }
+.ugi-preview .pt-lab { font: 500 13.5px var(--mono); }
+.ugi-mt-s { margin-top: 40px; }
+.amb { color: var(--amber); }
+
+.ugi-where { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.ugi-wcard { border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; background: var(--graphite); }
+.ugi-wcard h4 { font-size: 18px; margin: 8px 0 8px !important; }
+.ugi-wcard p { font-size: 14.5px; color: var(--text-2); margin: 0; line-height: 1.55; }
+.ugi-wcard.ours { border-color: rgba(145, 187, 243, 0.55); background: #1a2230; box-shadow: inset 0 2px 0 var(--blue); }
+.ugi-wcard.ours .ugi-label { color: var(--blue); }
+
+.ugi-heat { margin-top: 36px; }
+.ugi-heat-grid { display: grid; grid-template-columns: minmax(170px, 1.2fr) minmax(170px, 1.4fr) repeat(4, minmax(92px, 1fr)); gap: 6px; min-width: 760px; }
+.ugi-heat-grid .hh { font: 500 11px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); padding: 0 4px 6px; align-self: end; }
+.ugi-heat-grid .hh.num { text-align: center; }
+.ugi-heat-grid .rl { font-size: 15px; color: var(--text); align-self: center; padding-left: 4px; }
+.ugi-heat-grid .hh.role { font: 500 11px/1.3 var(--mono); color: var(--text-3); }
+.ugi-heat-grid .rl.full { color: var(--blue); }
+.ugi-heat-grid .role { font-size: 13.5px; color: var(--text-2); align-self: center; line-height: 1.4; }
+.ugi-heat-grid .cell { border-radius: 8px; padding: 10px 6px; text-align: center; border: 1px solid transparent; cursor: default; }
+.ugi-heat-grid .cell b { display: block; font: 500 17px var(--mono); color: var(--text); }
+.ugi-heat-grid .cell span { font: 400 11px var(--mono); color: var(--text-2); }
+.ugi-heat-grid .cell.base { background: var(--slate); }
+.ugi-heat-grid .cell.base b { color: var(--blue); }
+.ugi-heat-grid .cell.worst { border-color: var(--text); box-shadow: 0 0 0 1px var(--text) inset; }
+
+.ugi-recipe { margin-top: 36px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.ugi-rcard { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; background: var(--graphite); text-decoration: none !important; color: var(--text) !important; transition: border-color 160ms, transform 160ms; }
+a.ugi-rcard:hover { border-color: var(--text-2); transform: translateY(-2px); }
+.ugi-rcard.here { border-color: rgba(145, 187, 243, 0.55); box-shadow: inset 0 2px 0 var(--blue); }
+.ugi-rcard.ext { border-style: dashed; }
+.ugi-rcard h4 { font-size: 19px; margin: 8px 0 10px !important; }
+.ugi-rcard p { font-size: 14.5px; color: var(--text-2); margin: 0 0 12px; line-height: 1.65; }
+.ugi-rcard .det { font: 500 12.5px var(--mono); color: var(--text); }
+
+@media (max-width: 1100px) {
+  .ugi-where { grid-template-columns: 1fr; max-width: 640px; }
+}
+@media (max-width: 767px) {
+  .ugi-recipe { grid-template-columns: 1fr; }
 }

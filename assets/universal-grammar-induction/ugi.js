@@ -246,54 +246,6 @@
     });
     holder.appendChild(svg);
   }
-  function ruleHTML(r) {
-    return '<span class="ugi-rule-line">' + r.replace('→', '<span class="arr">→</span>') + '</span>';
-  }
-  function tagHTML(t) {
-    var cls = t === 'Learned' ? 'amber' : 'blue';
-    return '<span class="ugi-tag ' + cls + '">' + t + '</span>';
-  }
-
-  /* ------------------------------------------------------------------ hero */
-  (function hero() {
-    var box = $('[data-hero]'); if (!box) return;
-    var stage = $('[data-hero-stage]', box), ruleEl = $('[data-hero-rule]', box);
-    var pauseBtn = $('[data-hero-pause]', box), replayBtn = $('[data-hero-replay]', box);
-    var L = layout(DERIV_SPEC, { gapX: 92, gapY: 54 });
-    var step = 0, timer = null, paused = REDUCE;
-    function show(next) {
-      var prev = step; step = next;
-      drawDerivation(stage, L, step, prev, 'Derivation of the dog s chase ed');
-      if (step === 0) ruleEl.innerHTML = '<span class="ugi-tag">start</span> <span class="ugi-rule-line">ROOT</span>';
-      else {
-        var st = DERIV_STEPS[step - 1];
-        ruleEl.innerHTML = st.tags.map(tagHTML).join(' ') + ' ' + ruleHTML(st.rule);
-      }
-    }
-    function tick() {
-      if (paused) return;
-      show(step >= DERIV_STEPS.length ? 0 : step + 1);
-      timer = setTimeout(tick, step === DERIV_STEPS.length ? 3600 : step === 0 ? 900 : 1500);
-    }
-    function start() { clearTimeout(timer); timer = setTimeout(tick, 900); }
-    pauseBtn.addEventListener('click', function () {
-      paused = !paused; pauseBtn.textContent = paused ? 'Play' : 'Pause';
-      if (!paused) start(); else clearTimeout(timer);
-    });
-    replayBtn.addEventListener('click', function () {
-      show(0); if (paused) { paused = false; pauseBtn.textContent = 'Pause'; } start();
-    });
-    if (REDUCE) { show(DERIV_STEPS.length); pauseBtn.textContent = 'Play'; }
-    else { show(0); start(); }
-    // pause when off-screen
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) {
-        if (!en[0].isIntersecting) clearTimeout(timer);
-        else if (!paused) start();
-      }).observe(box);
-    }
-  })();
-
   /* ------------------------------------------------------------------ 01 spectrum */
   (function spectrum() {
     var box = $('[data-spectrum]'); if (!box) return;
@@ -656,10 +608,11 @@
     return bar;
   }
 
-  function capacityChart(box, D) {
-    chartHead(box, 'Bracketing F1 against grammar size',
+  function capacityChart(box, D, compact) {
+    if (compact) box.innerHTML = '';
+    else chartHead(box, 'Bracketing F1 against grammar size',
       'Each point is a trained model; the x-axis is its number of nonterminals (log scale). Hover a point.');
-    var W = 1000, H = 420, m = { l: 56, r: 24, t: 18, b: 46 };
+    var W = compact ? 480 : 1000, H = compact ? 350 : 420, m = { l: 50, r: compact ? 30 : 24, t: 18, b: 46 };
     var svg = svgRoot(W, H, 'F1 by number of nonterminals for three model families');
     var x0 = Math.log10(20), x1 = Math.log10(3000), y0 = 0.3, y1 = 0.9;
     function X(v) { return m.l + (Math.log10(v) - x0) / (x1 - x0) * (W - m.l - m.r); }
@@ -680,7 +633,7 @@
     D.capacity.forEach(function (f) {
       var col = FAM_COL[f.key], isS = f.key === 'schema';
       var d = f.pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]); }).join(' ');
-      s('path', { d: d, fill: 'none', stroke: col, 'stroke-width': isS ? 3 : 2, 'stroke-dasharray': f.key === 'tn' ? '6 5' : null }, svg);
+      s('path', { d: d, fill: 'none', stroke: col, 'stroke-width': isS ? 3 : 2, 'stroke-dasharray': f.key === 'tn' ? '6 5' : null, 'class': (compact && !REDUCE && f.key !== 'tn') ? 'draw' : null, pathLength: 1 }, svg);
       f.pts.forEach(function (p) {
         var g = s('g', { tabindex: 0, 'aria-label': f.name + ', ' + p[0] + ' nonterminals, F1 ' + p[1] }, svg);
         var cx = X(p[0]), cy = Y(p[1]);
@@ -692,11 +645,15 @@
         g.addEventListener('mouseleave', tipHide);
       });
       var last = f.pts[f.pts.length - 1];
-      s('text', { x: X(last[0]) + 12, y: Y(last[1]) + (f.key === 'cpcfg' ? 22 : 4), fill: col, 'class': 'pt-lab' }, svg, f.name);
+      var nm = compact ? { schema: 'Ours (91 symbols)', cpcfg: 'Compound PCFG', tn: 'TN-PCFG' }[f.key] : f.name;
+      var lx = X(last[0]) + 12, anchor = 'start';
+      if (compact && f.key === 'tn') { lx = X(last[0]); anchor = 'end'; }
+      s('text', { x: lx, y: Y(last[1]) + (f.key === 'cpcfg' ? 22 : f.key === 'tn' && compact ? 24 : 4), fill: col, 'class': 'pt-lab', 'text-anchor': anchor }, svg, nm);
     });
     // annotate the headline point
     s('text', { x: X(91), y: Y(0.74) - 16, 'text-anchor': 'middle', fill: FAM_COL.schema, 'class': 'pt-lab' }, svg, '0.74 at 91 NT');
     box.appendChild(svg);
+    if (compact) return;
     var dl = h('details', null, box);
     h('summary', null, dl, 'Data table');
     var rows = [];
@@ -742,26 +699,6 @@
     render(0);
   }
 
-  function ablationChart(box, D) {
-    chartHead(box, 'Each universal does a different job',
-      'Switch one principle off at a time. Deltas are relative to the full schema.');
-    var A = D.ablation;
-    var holder = h('div');
-    chips(box, A.metrics.map(function (m) { return m.name; }), render, 'Ablation metric');
-    box.appendChild(holder);
-    function render(mi) {
-      var m = A.metrics[mi];
-      holder.innerHTML = '';
-      var W = 560, svg = svgRoot(W, A.conditions.length * 44 + 4, 'Ablation: ' + m.name);
-      hbars(svg, W, A.conditions.map(function (c, i) {
-        return { name: c.name, v: m.v[i], col: i === 0 ? '#91bbf3' : '#6f7b88', delta: i === 0 ? null : m.v[i] - m.v[0], labCol: i === 0 ? '#91bbf3' : null };
-      }), { lab: 196, rh: 44 });
-      holder.appendChild(svg);
-    }
-    render(0);
-    h('p', { 'class': 'ugi-chart-note' }, box, 'Ablations share their own base configuration, so the full model scores 0.71 F1 here rather than the headline 0.74.');
-  }
-
   function curveChart(box, D) {
     chartHead(box, 'Function words are learned first',
       'How consistently words of each class map to one induced category, over training.');
@@ -790,10 +727,42 @@
       s('text', { x: W - m.r, y: Y(lv) + (sr[0] === 'closed' ? -12 : 20), 'text-anchor': 'end', fill: sr[2], 'class': 'pt-lab' }, svg, sr[0] === 'closed' ? 'closed class' : 'open class');
     });
     box.appendChild(svg);
-    h('p', { 'class': 'ugi-chart-note' }, box, 'The schema cannot build any tree without functional heads, so the learner has to find them first. It is not solving general part-of-speech induction; it prioritises the markers parsing needs.');
+  }
+
+  function heatmap(box, D) {
+    var A = D.ablation;
+    var roles = { pt: 'Typed categories', ep: 'Layered phrases', fofc: 'Consistent composition', mod: 'Control: extra structure the theory does not call for' };
+    var html = '<div class="ugi-heat-grid" role="table" aria-label="Ablation results: change from the full model">';
+    html += '<div class="hh" role="columnheader">Intervention</div><div class="hh role" role="columnheader">What it supplies</div>';
+    A.metrics.forEach(function (m) { html += '<div class="hh num" role="columnheader">' + m.name + '</div>'; });
+    html += '<div class="rl full">Nothing (full model)</div><div class="role">—</div>';
+    A.metrics.forEach(function (m) { html += '<div class="cell base"><b>' + fmt(m.v[0]) + '</b></div>'; });
+    A.conditions.forEach(function (c, ci) {
+      if (ci === 0) return;
+      var deltas = A.metrics.map(function (m) { return m.v[ci] - m.v[0]; });
+      var worst = deltas.indexOf(Math.min.apply(null, deltas));
+      html += '<div class="rl">' + c.name + '</div><div class="role">' + roles[c.key] + '</div>';
+      deltas.forEach(function (d, mi) {
+        var a = Math.min(1, Math.abs(d) / 0.4);
+        var bg = d < 0 ? 'rgba(228,135,135,' + (0.08 + a * 0.55).toFixed(3) + ')' : 'rgba(130,215,177,0.12)';
+        html += '<div class="cell' + (mi === worst ? ' worst' : '') + '" style="background:' + bg + '" data-tipc="' +
+          c.name + ': ' + A.metrics[mi].name + ' ' + fmt(A.metrics[mi].v[0]) + ' → ' + fmt(A.metrics[mi].v[ci]) + '">' +
+          '<b>' + (d > 0 ? '+' : d < 0 ? '−' : '±') + fmt(Math.abs(d)) + '</b><span>' + fmt(A.metrics[mi].v[ci]) + '</span></div>';
+      });
+    });
+    html += '</div>';
+    box.innerHTML = '<div class="ugi-tablewrap">' + html + '</div>' +
+      '<p class="ugi-caption">Change from the full model, in absolute score. Ablations use their own base configuration (full-model F1 0.71 rather than the headline 0.74). Values from the paper, Figure 4.</p>';
+    $all('[data-tipc]', box).forEach(function (el) {
+      el.addEventListener('mousemove', function (e) { tipShow(e, el.getAttribute('data-tipc')); });
+      el.addEventListener('mouseleave', tipHide);
+    });
   }
 
   var chartBoxes = $all('[data-chart]');
+  var heroChart = $('[data-hero-chart]'), heatBox = $('[data-heat]');
+  if (heroChart) chartBoxes.push(heroChart);
+  if (heatBox) chartBoxes.push(heatBox);
   if (chartBoxes.length) {
     fetch(BASE + 'results.json').then(function (r) {
       if (!r.ok) throw new Error(r.status);
@@ -802,9 +771,10 @@
       chartBoxes.forEach(function (b) {
         var k = b.getAttribute('data-chart');
         try {
-          if (k === 'capacity') capacityChart(b, D);
+          if (b === heroChart) capacityChart(b, D, true);
+          else if (b === heatBox) heatmap(b, D);
+          else if (k === 'capacity') capacityChart(b, D);
           else if (k === 'categories') categoryChart(b, D);
-          else if (k === 'ablation') ablationChart(b, D);
           else if (k === 'curve') curveChart(b, D);
         } catch (err) { b.innerHTML = '<div class="ugi-err">Chart failed to render.</div>'; if (window.console) console.error(err); }
       });

@@ -21,6 +21,22 @@
     <link rel="stylesheet" href="{{ '/assets/neural-graph-grammars/ngg.css' | relative_url | bust_file_cache }}">
   </head>
   <body class="ngg-body">
+    {%- comment -%} Site-wide links, built from the same pages as _includes/header.liquid. {%- endcomment -%}
+    {%- for p in site.pages -%}{%- if p.permalink == '/' -%}{%- assign about_title = p.title -%}{%- endif -%}{%- endfor -%}
+    <nav class="ngg-site" aria-label="Site">
+      <div class="ngg-site-in">
+        <a class="ngg-site-home" href="{{ '/' | relative_url }}">{{ site.first_name }} {{ site.last_name }}</a>
+        <div class="ngg-site-links">
+          <a href="{{ '/' | relative_url }}">{{ about_title | default: 'about' }}</a>
+          {%- assign sorted_pages = site.pages | sort: 'nav_order' -%}
+          {%- for p in sorted_pages -%}
+            {%- if p.nav and p.autogen == null and p.dropdown != true -%}
+              <a href="{{ p.url | relative_url }}"{% if p.permalink == '/projects/' %} class="current" aria-current="page"{% endif %}>{{ p.title }}</a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </nav>
     {{ content }}
     <script src="{{ '/assets/neural-graph-grammars/ngg.js' | relative_url | bust_file_cache }}" defer></script>
   </body>
