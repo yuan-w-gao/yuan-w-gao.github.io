@@ -416,7 +416,12 @@ ninja.data = [{
             },},{id: "news-a-simple-inline-announcement-with-markdown-emoji-sparkles-smile",
           title: 'A simple inline announcement with Markdown emoji! :sparkles: :smile:',
           description: "",
-          section: "News",},{id: "projects-learning-the-rules",
+          section: "News",},{id: "projects-form-control",
+          title: 'Form Control',
+          description: "A benchmark framework for how LLMs choose between equivalent forms of the same content, and whether that choice adapts to context and can be controlled. Four capabilities, formalized as estimands of the model&#39;s conditional distribution, with structural priming as the case study.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/form-control/";
+            },},{id: "projects-learning-the-rules",
           title: 'Learning the Rules',
           description: "A neuro-symbolic agent that discovers hidden world mechanisms by keeping competing executable hypotheses and choosing the experiments that tell them apart.",
           section: "Projects",handler: () => {
@@ -431,11 +436,6 @@ ninja.data = [{
           description: "Neuro-symbolic generative models of graphs. A symbolic graph grammar guarantees that every output is well formed; neural networks decide which rules to use, with exact inference over every derivation.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/neural-graph-grammars/";
-            },},{id: "projects-priming-partners",
-          title: 'Priming Partners',
-          description: "Do LLM conversation partners pick up the grammar of the language learners they talk to, and can they be steered? Six open-weight chat models, 5,050 real learner essays and more than 600,000 parsed responses.",
-          section: "Projects",handler: () => {
-              window.location.href = "/projects/priming-partners/";
             },},{id: "projects-universal-guided-grammar-induction",
           title: 'Universal-Guided Grammar Induction',
           description: "Put knowledge in the hypothesis space, not the parameters. A 91-symbol neuro-symbolic grammar learner, trained on one CPU, beats neural grammar inducers with up to 22× more symbols, and every prior it uses can be switched off and tested.",
