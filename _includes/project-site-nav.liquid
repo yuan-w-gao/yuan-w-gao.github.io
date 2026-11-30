@@ -1,0 +1,20 @@
+{%- comment -%}
+  Site-wide navigation bar for the standalone project pages (layouts fc, lr, lts, ngg, ugi).
+  Place it as the first child of the page's fixed/sticky <header> so it stays visible.
+  Links are built from the same pages as _includes/header.liquid. Styles: assets/css/project-site-nav.css
+{%- endcomment -%}
+{%- for p in site.pages -%}{%- if p.permalink == '/' -%}{%- assign psite_about = p.title -%}{%- endif -%}{%- endfor -%}
+<div class="psite">
+  <div class="psite-in">
+    <a class="psite-home" href="{{ '/' | relative_url }}">{{ site.first_name }} {{ site.last_name }}</a>
+    <nav class="psite-links" aria-label="Site">
+      <a href="{{ '/' | relative_url }}">{{ psite_about | default: 'about' }}</a>
+      {%- assign psite_pages = site.pages | sort: 'nav_order' -%}
+      {%- for p in psite_pages -%}
+        {%- if p.nav and p.autogen == null and p.dropdown != true -%}
+          <a href="{{ p.url | relative_url }}"{% if p.permalink == '/projects/' %} class="current" aria-current="page"{% endif %}>{{ p.title }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+  </div>
+</div>

@@ -15,16 +15,7 @@ code_url: https://github.com/yuan-w-gao/ug_bias
 <div class="ugi" data-base="{{ base }}">
 
 <header class="ugi-nav" data-nav>
-  <div class="ugi-site">
-    <div class="ugi-site-in">
-      <a class="ugi-home" href="{{ '/' | relative_url }}">{{ site.first_name }} {{ site.last_name }}</a>
-      <nav class="ugi-site-links" aria-label="Site">
-        <a href="{{ '/' | relative_url }}">about</a>
-        {% assign nav_pages = site.pages | where: 'nav', true | sort: 'nav_order' %}
-        {% for p in nav_pages %}<a href="{{ p.url | relative_url }}"{% if p.permalink == '/projects/' %} class="cur"{% endif %}>{{ p.title }}</a>{% endfor %}
-      </nav>
-    </div>
-  </div>
+  {% include project-site-nav.liquid %}
   <div class="ugi-nav-in">
     <a class="ugi-brand" href="#overview">UNIVERSAL-GUIDED GRAMMAR INDUCTION</a>
     <button class="ugi-menu" type="button" aria-expanded="false" aria-controls="ugi-links" data-menu>Menu</button>

@@ -421,18 +421,6 @@ body.ugi-body {
 }
 
 /* ---------- site bar (links back to the rest of the website) ---------- */
-.ugi-site { border-bottom: 1px solid var(--line-soft); background: #0b0d10; }
-.ugi-site-in { display: flex; align-items: center; gap: 24px; height: 36px; max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
-.ugi-home { font-size: 13.5px; font-weight: 500; color: var(--text) !important; text-decoration: none !important; white-space: nowrap; }
-.ugi-site-links { display: flex; gap: 18px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
-.ugi-site-links::-webkit-scrollbar { display: none; }
-.ugi-site-links a { font-size: 13px; color: var(--text-3); text-decoration: none; white-space: nowrap; }
-.ugi-site-links a:hover, .ugi-site-links a.cur { color: var(--text); }
-@media (max-width: 767px) {
-  .ugi-site-in { gap: 14px; }
-  .ugi-site-links { gap: 12px; }
-  .ugi-home { font-size: 12.5px; }
-}
 
 /* ---------- redesign: hero chart, where-knowledge-goes, heatmap, recipe ---------- */
 .ugi-preview { min-height: 0; }

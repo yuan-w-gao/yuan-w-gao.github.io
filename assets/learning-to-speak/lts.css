@@ -50,7 +50,7 @@ body.lts-body {
 .lts-wrap { max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
 .lts-read { max-width: var(--read); }
 .lts-mt { margin-top: 72px; }
-.lts-section { padding: 128px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 60px; }
+.lts-section { padding: 128px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 100px; }
 .lts-eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: 0.12em; color: var(--text-3); text-transform: uppercase; margin: 0 0 18px; }
 .lts-h2 { font-size: 44px; line-height: 1.15; margin-bottom: 28px !important; max-width: 920px; }
 .lts-h3 { font-size: 25px; line-height: 1.3; margin: 0 0 12px !important; }
@@ -93,7 +93,7 @@ body.lts-body {
 .lts-tag.lav { color: var(--lav); border-color: rgba(196, 172, 245, 0.4); }
 
 /* ---------- hero ---------- */
-.lts-hero { padding: 118px 0 72px; min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
+.lts-hero { padding: 150px 0 72px; min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
 .lts-hero-grid { display: grid; grid-template-columns: 48fr 52fr; gap: 56px; align-items: center; }
 .lts-hero h1 { font-size: 76px; line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 22px; }
 .lts-sub { font-size: 21px; line-height: 1.45; color: var(--text); margin: 0 0 22px; font-weight: 500; }
@@ -415,7 +415,7 @@ i.bl, i.baseline { background: var(--dense); }
   :root { --pad: 16px; }
   body.lts-body { font-size: 16px; }
   .lts-section { padding: 80px 0; }
-  .lts-hero { padding-top: 96px; min-height: 0; }
+  .lts-hero { padding-top: 128px; min-height: 0; }
   .lts-hero h1 { font-size: 46px; }
   .lts-h2 { font-size: 31px; }
   .lts-h3, .lts-chart-h { font-size: 22px; }

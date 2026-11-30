@@ -18,6 +18,7 @@
     {% elsif site.icon != blank %}
       <link rel="shortcut icon" href="{{ site.icon | prepend: '/assets/img/' | relative_url }}">
     {% endif %}
+    <link rel="stylesheet" href="{{ '/assets/css/project-site-nav.css' | relative_url | bust_file_cache }}">
     <link rel="stylesheet" href="{{ '/assets/universal-grammar-induction/ugi.css' | relative_url | bust_file_cache }}">
   </head>
   <body class="ugi-body">

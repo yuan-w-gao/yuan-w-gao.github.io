@@ -51,7 +51,7 @@ body.pp-body {
 .pp-read { max-width: var(--read); }
 .pp-mt { margin-top: 72px; }
 .pp-mt-s { margin-top: 44px; }
-.pp-section { padding: 128px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 60px; }
+.pp-section { padding: 128px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 100px; }
 .pp-eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: 0.12em; color: var(--text-3); text-transform: uppercase; margin: 0 0 18px; }
 .pp-h2 { font-size: 44px; line-height: 1.15; margin-bottom: 28px !important; max-width: 920px; }
 .pp-prose p { margin: 0 0 1.05em; color: var(--text-2); }
@@ -98,7 +98,7 @@ mark.c { box-shadow: inset 0 -2px 0 var(--amber); background: rgba(242, 182, 109
 mark.cb { box-shadow: inset 0 -2px 0 var(--blue); background: rgba(145, 187, 243, 0.12); }
 
 /* ---------- hero ---------- */
-.pp-hero { padding: 118px 0 72px; min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
+.pp-hero { padding: 150px 0 72px; min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
 .pp-hero-grid { display: grid; grid-template-columns: 48fr 52fr; gap: 56px; align-items: center; }
 .pp-hero h1 { font-size: 76px; line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 22px; }
 .pp-sub { font-size: 21px; line-height: 1.45; color: var(--text); margin: 0 0 22px; font-weight: 500; }
@@ -336,7 +336,7 @@ i.c2 { background: var(--red); }
   :root { --pad: 16px; }
   body.pp-body { font-size: 16px; }
   .pp-section { padding: 80px 0; }
-  .pp-hero { padding-top: 96px; min-height: 0; }
+  .pp-hero { padding-top: 128px; min-height: 0; }
   .pp-hero h1 { font-size: 46px; }
   .pp-h2 { font-size: 31px; }
   .pp-chart-h { font-size: 22px; }

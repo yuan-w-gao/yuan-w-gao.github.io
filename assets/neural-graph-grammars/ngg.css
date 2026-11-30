@@ -48,7 +48,7 @@ body.ngg-body {
 .ngg-wrap { max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
 .ngg-read { max-width: var(--read); }
 .ngg-mt { margin-top: 72px; }
-.ngg-section { padding: 128px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 60px; }
+.ngg-section { padding: 128px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 100px; }
 .ngg-eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: 0.12em; color: var(--text-3); text-transform: uppercase; margin: 0 0 18px; }
 .ngg-h2 { font-size: 44px; line-height: 1.15; margin-bottom: 28px !important; max-width: 920px; }
 .ngg-h3 { font-size: 25px; line-height: 1.3; margin: 0 0 12px !important; }
@@ -62,14 +62,7 @@ body.ngg-body {
 .ngg-err { color: var(--red); font-size: 14px; padding: 24px; }
 
 /* ---------- navigation ---------- */
-/* site-wide bar: scrolls away; the section nav below it then sticks to the top */
-.ngg-site { background: #0b0d10; border-bottom: 1px solid var(--line-soft); }
-.ngg-site-in { display: flex; align-items: center; gap: 24px; height: 44px; max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
-.ngg-site-home { font-size: 14px; font-weight: 600; color: var(--text) !important; text-decoration: none !important; white-space: nowrap; }
-.ngg-site-links { display: flex; gap: 20px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
-.ngg-site-links::-webkit-scrollbar { display: none; }
-.ngg-site-links a { font-size: 13px; color: var(--text-3); text-decoration: none; white-space: nowrap; }
-.ngg-site-links a:hover, .ngg-site-links a.current { color: var(--text); }
+/* site-wide bar (_includes/project-site-nav.liquid) sits inside this sticky header */
 .ngg-nav { position: sticky; top: 0; z-index: 50; transition: background 200ms, border-color 200ms; border-bottom: 1px solid transparent; }
 .ngg-nav.scrolled { background: rgba(25, 30, 36, 0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom-color: var(--line); }
 .ngg-nav-in { display: flex; align-items: center; gap: 28px; height: 60px; max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); position: relative; }
@@ -372,8 +365,6 @@ body.ngg-body {
   body.ngg-body { font-size: 16px; }
   .ngg-section { padding: 80px 0; }
   .ngg-hero { padding-top: 36px; min-height: 0; }
-  .ngg-site-in { gap: 16px; }
-  .ngg-site-links { gap: 14px; }
   .ngg-hero h1 { font-size: 46px; }
   .ngg-h2 { font-size: 31px; }
   .ngg-h3, .ngg-chart-h { font-size: 22px; }
