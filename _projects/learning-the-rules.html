@@ -24,7 +24,7 @@ code_url: https://github.com/yuan-w-gao/hypo
       <a href="#method">Method</a>
       <a href="#results">Results</a>
     </nav>
-    {% if page.report_url %}<a class="lr-paper" href="{{ report }}">Read the Paper</a>{% endif %}
+    {% if page.report_url %}<a class="lr-paper" href="{{ report }}">Read the Report</a>{% endif %}
   </div>
 </header>
 
@@ -45,6 +45,7 @@ code_url: https://github.com/yuan-w-gao/hypo
         <div class="lr-cta">
           <a class="lr-btn primary" href="#lab" data-open-lab>Explore the Agent</a>
           <a class="lr-btn" href="#method">How It Works</a>
+          {% if page.report_url %}<a class="lr-btn" href="{{ report }}">Read the Report (PDF)</a>{% endif %}
         </div>
         <div class="lr-cta-cap">Interactive episode replays · Executable world models · Verifier-guided LLM post-training</div>
       </div>
@@ -289,42 +290,10 @@ code_url: https://github.com/yuan-w-gao/hypo
   </div>
 </section>
 
-<!-- ============ 10 IMPLEMENTATION ============ -->
-<section class="lr-section" id="implementation">
-  <div class="lr-wrap">
-    <p class="lr-eyebrow">10 / Implementation</p>
-    <h2 class="lr-h2">From executable rules to efficient inference.</h2>
-    <div class="lr-prose lr-read">
-      <p>The agent combines symbolic simulation, grammar-constrained search, language-model post-training, and repeated decision-making within a tight interaction budget.</p>
-      <p>The engineering challenge is to make each component efficient enough to operate inside an episode rather than only in an offline analysis.</p>
-    </div>
-    <div class="lr-cards4">
-      <article class="lr-card"><h3>Grammar-constrained program search</h3>
-        <p>Candidate mechanisms are assembled from a compact rule language and checked against observed behavior.</p>
-        <p>Bitset-based filtering accelerates the elimination of inconsistent rules, while bounded search keeps the candidate pool manageable during interaction.</p>
-        <ul><li>Up to 300 retained candidates</li><li>History-consistency filtering</li><li>Executable rule programs</li></ul></article>
-      <article class="lr-card"><h3>Active experimentation</h3>
-        <p>The planner evaluates macro-actions by simulating them under competing candidate mechanisms.</p>
-        <p>It chooses between gathering information and pursuing the goal, and replans when an observation contradicts its predicted trajectory.</p>
-        <ul><li>Information gain</li><li>Goal probability</li><li>Cost-aware macro-actions</li></ul></article>
-      <article class="lr-card"><h3>Verifier-guided model training</h3>
-        <p>The true simulator provides behavioral supervision for candidate-rule evaluation.</p>
-        <p>A LoRA adapter turns Qwen3-8B into a hypothesis judge, distinguishing correct mechanisms from plausible coincidences.</p>
-        <ul><li>LoRA rank 16</li><li>Approximately 16K training examples</li><li>Single-A100 training</li></ul></article>
-      <article class="lr-card"><h3>Batched LLM scoring with vLLM</h3>
-        <p>The scorer uses the log probabilities of two answer tokens rather than generating long explanations.</p>
-        <p>Candidate prompts share a common world and history prefix, allowing batched inference with prefix caching.</p>
-        <ul><li>Next-token log-odds</li><li>Shared-prefix caching</li><li>At most 10 scorer calls per episode</li></ul></article>
-    </div>
-    <div class="lr-arch" data-arch></div>
-    <p class="lr-caption">The language model is trained offline and queried selectively during interaction. The simulator, search procedure, and planner remain explicit components.</p>
-  </div>
-</section>
-
 <!-- ============ 11 SCOPE ============ -->
 <section class="lr-section" id="scope">
   <div class="lr-wrap">
-    <p class="lr-eyebrow">11 / Scope</p>
+    <p class="lr-eyebrow">10 / Scope</p>
     <h2 class="lr-h2">What the experiments establish—and what they do not.</h2>
     <div class="lr-scope-blocks">
       <section><div class="lr-label">Generalization</div>

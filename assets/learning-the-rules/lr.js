@@ -1285,7 +1285,7 @@
     });
     links.forEach((a) => a.addEventListener('click', () => { list.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); }));
     // sections that belong to each nav item
-    const groups = { overview: ['overview'], problem: ['problem'], lab: ['lab', 'closer', 'counterexample'], method: ['method', 'training'], results: ['results', 'generation', 'formal', 'implementation', 'scope'] };
+    const groups = { overview: ['overview'], problem: ['problem'], lab: ['lab', 'closer', 'counterexample'], method: ['method', 'training'], results: ['results', 'generation', 'formal', 'scope'] };
     const owner = {};
     for (const [k, ids] of Object.entries(groups)) for (const id of ids) owner[id] = k;
     if ('IntersectionObserver' in window) {
