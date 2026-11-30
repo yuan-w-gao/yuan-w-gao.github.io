@@ -1,4 +1,4 @@
-/* Priming Partners: project page. Same dark research-publication design as the other project pages.
+/* Form Control: project page. Same dark research-publication design as the other project pages.
    Colours carry fixed meanings throughout:
    amber = structure C (double object, 's genitive, active), blue = structure C-bar (to-dative, of-genitive, passive),
    mint = the learner (learner sentences, learner rates), lavender = the model (LLM responses, selected model),
@@ -366,3 +366,82 @@ i.c2 { background: var(--red); }
   .pp-badge { display: none; }
   .pp-brand { font-size: 11px; letter-spacing: 0.1em; }
 }
+
+/* ================= Form Control additions: math, estimands, scorecard ================= */
+.pp-body .katex { font-size: 1.04em; color: var(--text); }
+.pp-body .katex-display { margin: 14px 0 6px; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.pp-h3 { font-size: 25px; line-height: 1.3; margin: 0 0 14px !important; display: flex; align-items: baseline; gap: 14px; }
+.pp-h3.pp-mt { margin-top: 112px !important; }
+.pp-capn { font: 500 13px var(--mono); color: var(--amber); border: 1px solid rgba(242, 182, 109, 0.45); border-radius: 6px; padding: 4px 8px; flex-shrink: 0; }
+.pp-cards4.three { grid-template-columns: repeat(3, 1fr); margin-top: 28px; }
+.pp-cards4.three .pp-card:nth-child(1) { border-top-color: var(--mint); }
+.pp-cards4.three .pp-card:nth-child(2) { border-top-color: var(--amber); }
+.pp-cards4.three .pp-card:nth-child(3) { border-top-color: var(--lav); }
+
+.pp-math-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px; }
+.pp-def { border: 1px solid var(--line); border-radius: var(--r); background: var(--graphite); padding: 20px 22px; min-width: 0; }
+.pp-def.wide { grid-column: 1 / -1; }
+.pp-def .pp-label { color: var(--lav); margin-bottom: 8px; }
+.pp-def p { margin: 0 0 0.6em; color: var(--text-2); font-size: 15.5px; }
+.pp-def p:last-child { margin-bottom: 0; }
+
+.pp-caps { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 36px; }
+.pp-cap { border: 1px solid var(--line); border-radius: 16px; background: var(--graphite); padding: 22px 24px; min-width: 0; border-top: 2px solid var(--line); }
+.pp-cap:nth-child(1) { border-top-color: var(--dense); }
+.pp-cap:nth-child(2) { border-top-color: var(--mint); }
+.pp-cap:nth-child(3) { border-top-color: var(--lav); }
+.pp-cap:nth-child(4) { border-top-color: var(--amber); }
+.pp-cap header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.pp-cap header .n { font: 500 12px var(--mono); color: var(--text-3); }
+.pp-cap header h3 { font: 500 14px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.pp-cap header .ideal { margin-left: auto; font: 400 12.5px var(--mono); color: var(--mint); }
+.pp-cap header .ideal .katex { color: var(--mint); font-size: 1em; }
+.pp-cap p { color: var(--text-2); font-size: 15.5px; margin: 0 0 0.6em; }
+.pp-cap p strong { color: var(--text); font-weight: 500; }
+.pp-cap p.how { font-size: 14px; color: var(--text-3); margin-top: 10px; }
+
+.pp-tablewrap { overflow-x: auto; margin-top: 28px; }
+.pp-table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 640px; }
+.pp-table th, .pp-table td { text-align: left; padding: 12px 18px 12px 0; border-bottom: 1px solid var(--line-soft); color: var(--text-2); vertical-align: top; }
+.pp-table th { font: 500 11.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); border-bottom-color: var(--line); }
+.pp-table td:first-child { color: var(--text); white-space: nowrap; }
+.pp-table th .katex { text-transform: none; }
+
+/* scorecard */
+.pp-score { border-collapse: collapse; width: 100%; min-width: 860px; font-variant-numeric: tabular-nums; }
+.pp-score th, .pp-score td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--line-soft); font: 400 13.5px var(--mono); color: var(--text-3); }
+.pp-score th:first-child, .pp-score td:first-child { text-align: left; font: 400 14.5px var(--sans); color: var(--text); padding-left: 0; }
+.pp-score thead tr.grp th { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); border-bottom: 0; padding-bottom: 2px; text-align: center; }
+.pp-score thead tr.grp th span { display: block; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+.pp-score thead tr.grp th.g1 span { border-color: var(--dense); }
+.pp-score thead tr.grp th.g2 span { border-color: var(--mint); }
+.pp-score thead tr.grp th.g3 span { border-color: var(--lav); }
+.pp-score thead tr.grp th.g4 span { border-color: var(--amber); }
+.pp-score thead tr.sym th { font: 500 14px var(--sans); color: var(--text); border-bottom-color: var(--line); }
+.pp-score thead tr.sym th sub { font-size: 0.7em; }
+.pp-score tr.ideal td { color: var(--mint); font-size: 12.5px; border-bottom: 1px solid var(--line); }
+.pp-score tr.ideal td:first-child { color: var(--mint); font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.pp-score td.sig { color: var(--text); font-weight: 500; }
+.pp-score td.bad { color: var(--red); }
+.pp-score td.na { color: var(--line); }
+.pp-score td.sep, .pp-score th.sep { border-left: 1px solid var(--line-soft); }
+.pp-score tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+.pp-score-note { margin-top: 12px; font-size: 13px; color: var(--text-3); max-width: 900px; }
+.pp-chart .ln.cC { stroke: var(--amber); }
+.pp-chart .ln.cCb { stroke: var(--blue); }
+.pp-chart .ln.cpm { stroke: var(--lav); stroke-width: 2.6; }
+.pp-chart .dot.cC { fill: var(--amber); }
+.pp-chart .dot.cCb { fill: var(--blue); }
+.pp-chart .dot.cpm { fill: var(--lav); }
+
+@media (max-width: 1100px) {
+  .pp-caps, .pp-math-grid { grid-template-columns: 1fr; }
+  .pp-cards4.three { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .pp-cap, .pp-def { padding: 18px 16px; }
+  .pp-cap header .ideal { margin-left: 0; width: 100%; }
+  .pp-h3 { font-size: 21px; }
+}
+
+.pp-msg .who { text-transform: none; letter-spacing: 0.02em; font-size: 11.5px; }

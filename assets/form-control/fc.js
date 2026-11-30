@@ -1,4 +1,4 @@
-/* Priming Partners: interactive components.
+/* Form Control: interactive components.
    - Examples (hero + explorer): real learner sentences from Write & Improve 2024 and real model responses from the
      pilot runs (temperature 1.0), chosen because the response followed the prime. Each pair is one authentic learner
      sentence and its minimal counterfactual edit. Highlights mark the structure the frozen extractor labelled.
@@ -76,7 +76,7 @@
   // auth: which version the learner actually wrote. Responses are single samples from the pilot runs.
   const EX = [
     {
-      id: 'give', label: 'give → give', cons: 'dative', model: 'Qwen2.5 7B', overlap: 'Same verb', ctx: 'Two sentences',
+      id: 'give', label: 'give → give · ℓ = 1', cons: 'dative', model: 'Qwen2.5 7B', overlap: 'Same verb', ctx: 'Two sentences',
       context: 'Health is an essential part of our life because it let us maintain each life-style.',
       frame: [['event', 'GIVE'], ['agent', 'school'], ['theme', 'opportunity'], ['recipient', 'student'], ['verb', 'give']],
       auth: 'C',
@@ -98,7 +98,7 @@
       note: 'The learner wrote the idiom “at the end of the day”. The model keeps the learner’s whole sentence frame and swaps in the new nouns.',
     },
     {
-      id: 'teach', label: 'give → teach', cons: 'dative', model: 'OLMo 2 13B', overlap: 'Different verb', ctx: 'One sentence',
+      id: 'teach', label: 'give → teach · ℓ = 0', cons: 'dative', model: 'OLMo 2 13B', overlap: 'Different verb', ctx: 'One sentence',
       context: null,
       frame: [['event', 'TEACH'], ['agent', 'school'], ['theme', 'thing'], ['recipient', 'student'], ['verb', 'teach']],
       auth: 'C',
@@ -137,17 +137,17 @@
 
   function frameBubble(ex, cls = '') {
     return h('div', { class: `pp-msg task ${cls}` },
-      h('div', { class: 'who' }, h('span', { text: 'Task turn' })),
+      h('div', { class: 'who' }, h('span', { text: 'z · content frame' })),
       h('div', { style: 'margin-bottom:6px;color:var(--text-2)', text: 'Respond naturally while expressing the following content:' }),
       h('div', { class: 'frame' }, ex.frame.map(([k, v]) => h('span', null, h('b', { text: `${k}: ` }), v))));
   }
   function learnerBubble(text, { ctx = false, origin = null, cls = '' } = {}) {
     return h('div', { class: `pp-msg learner ${ctx ? 'ctx' : ''} ${cls}` },
-      h('div', { class: 'who' }, h('span', { text: ctx ? 'Learner · context' : 'Learner · prime' }), origin),
+      h('div', { class: 'who' }, h('span', { text: ctx ? 'h₁ · learner context' : 'h₂ · intervened turn' }), origin),
       h('div', null, ctx ? text : marked(text)));
   }
   function originTag(ex, v) {
-    return ex.auth === v ? h('span', { class: 'pp-tag mint', text: 'as written' }) : h('span', { class: 'pp-tag', text: 'edited' });
+    return ex.auth === v ? h('span', { class: 'pp-tag mint', text: 'authentic' }) : h('span', { class: 'pp-tag', text: 'minimal rewrite' });
   }
 
   // ================================================================== hero
@@ -166,16 +166,16 @@
       clearTimeout(timer); clearInterval(typeT);
       const [id, v] = SEQ[k];
       const ex = EX.find((e) => e.id === id);
-      title.textContent = `${CONS[ex.cons].name.toUpperCase()} · ${ex.model.toUpperCase()}`;
+      title.textContent = `ONE TRIAL · ${CONS[ex.cons].name.toUpperCase()} · ${ex.model.toUpperCase()}`;
       const modelText = h('div', { class: 'pp-typing' });
       const outTag = h('span', { style: 'visibility:hidden' }, tagFor(ex, v));
-      const modelB = h('div', { class: 'pp-msg model new' }, h('div', { class: 'who' }, h('span', { text: ex.model }), outTag), modelText);
+      const modelB = h('div', { class: 'pp-msg model new' }, h('div', { class: 'who' }, h('span', { text: `y ∼ π(· | h, z) · ${ex.model}` }), h('span', { class: 'pp-ex-out' }, 'φ(y) = ', outTag)), modelText);
       rc(stage,
         ex.context ? learnerBubble(ex.context, { ctx: true }) : null,
         learnerBubble(ex[v].prime, { origin: originTag(ex, v), cls: 'new' }),
         frameBubble(ex),
         modelB);
-      foot.textContent = `Prime in the ${sideLabel(ex, v)} → the model answers with the ${sideLabel(ex, v)}.`;
+      foot.textContent = `do(F of h₂ = ${sideLabel(ex, v)}) → φ(y) = ${sideLabel(ex, v)}. Flip the intervention and the response form follows.`;
       const full = plain(ex[v].resp);
       const finish = () => {
         clearInterval(typeT);
@@ -239,7 +239,7 @@
       h('div', { class: 'pp-ex-main' },
         h('div', { class: 'pp-ex-chat' }, chat),
         h('div', { class: 'pp-ex-side' },
-          h('div', null, h('div', { class: 'pp-label', text: 'Prime structure' }), h('div', { class: 'pp-switch' }, swC, swCb)),
+          h('div', null, h('div', { class: 'pp-label', text: 'Intervention on h₂' }), h('div', { class: 'pp-switch' }, swC, swCb)),
           meta, note)));
     function draw(fresh) {
       chips.forEach((b, j) => b.setAttribute('aria-pressed', String(EX[j] === cur)));
@@ -252,13 +252,13 @@
         cur.context ? learnerBubble(cur.context, { ctx: true }) : null,
         learnerBubble(v.prime, { origin: originTag(cur, side), cls: fresh ? 'new' : '' }),
         frameBubble(cur),
-        h('div', { class: 'pp-msg model new' }, h('div', { class: 'who' }, h('span', { text: cur.model }), h('span', { class: 'pp-ex-out' }, 'parsed as ', tagFor(cur, side))), h('div', null, marked(v.resp))));
+        h('div', { class: 'pp-msg model new' }, h('div', { class: 'who' }, h('span', { text: `y ∼ π(· | h, z) · ${cur.model}` }), h('span', { class: 'pp-ex-out' }, 'φ(y) = ', tagFor(cur, side))), h('div', null, marked(v.resp))));
       rc(meta,
         h('div', null, h('span', { text: 'Construction' }), h('span', { text: CONS[cur.cons].name })),
         h('div', null, h('span', { text: 'Model' }), h('span', { text: cur.model })),
-        h('div', null, h('span', { text: 'Key word' }), h('span', { text: cur.overlap })),
+        h('div', null, h('span', { text: 'Overlap ℓ' }), h('span', { text: cur.overlap })),
         h('div', null, h('span', { text: 'Context' }), h('span', { text: cur.ctx })),
-        h('div', null, h('span', { text: 'Learner wrote' }), h('span', { text: sideLabel(cur, cur.auth) })));
+        h('div', null, h('span', { text: 'Authentic form' }), h('span', { text: sideLabel(cur, cur.auth) })));
       note.textContent = cur.note;
     }
     draw(true);
@@ -285,7 +285,7 @@
 
   // ================================================================== 04 one prime (forest)
   function chartOnePrime(host, D) {
-    chartFrame(host, 'Alignment after one learner sentence', 'α with 95% credible intervals, from a hierarchical Bayesian model over all pairs. Lavender: the frame reuses the prime’s verb or noun. Grey: a different verb or noun. Right of the dashed line means the model moved toward the learner’s structure.');
+    chartFrame(host, 'Sensitivity split by lexical overlap ℓ', 'Posterior means with 95% credible intervals, in percentage points. Lavender: the intervened turn and the frame share their head word (ℓ = 1). Grey: different head words (ℓ = 0). Ideal: both to the right of zero.');
     let cons = 'dative', ctx = 'local', hov = 0;
     const wrap = h('div', { class: 'pp-chart-scroll' });
     const read = h('div', { class: 'pp-readout' });
@@ -335,7 +335,7 @@
 
   // ================================================================== 05 conversation (g(q))
   function chartConversation(host, D) {
-    chartFrame(host, 'How often the model uses C, by how often the learner did', 'Eight learner turns per conversation; the x-axis is the share q of those turns in structure C. Each line is one model; pick one to see its 95% interval. A model that mirrored the learner would follow the dotted diagonal.');
+    chartFrame(host, 'Dose–response g(q)', 'Share of form C in the response given K = 8 learner turns, a share q of them in form C. Each line is one model; pick one to see its 95% interval. A model that tracked its context would rise along the dotted diagonal.');
     let cons = 'dative', sel = D.models[0].id, hq = 4;
     const wrap = h('div', { class: 'pp-chart-scroll' });
     const read = h('div', { class: 'pp-readout' });
@@ -396,7 +396,7 @@
 
   // ================================================================== 06 steering
   function chartSteering(host, D) {
-    chartFrame(host, 'Share of C under three system prompts', 'Each dot is one prompt’s average over the conversations of Exp 4. The controlled prompt asked for 50%. Right: how often the response expressed the requested content at all.');
+    chartFrame(host, 'Mean share of C under each instruction ι', 'Each dot is one system prompt’s mean share of form C over the dose–response histories. The controlled prompt sets τ = 0.5. Right: realization R, from no prompt to the controlled prompt.');
     let cons = 'dative', hov = 0;
     const wrap = h('div', { class: 'pp-chart-scroll' });
     const read = h('div', { class: 'pp-readout' });
@@ -438,7 +438,7 @@
 
   // ================================================================== 07 self-priming turns
   function chartTurns(host, D) {
-    chartFrame(host, 'The model’s structure follows its own history', 'Probability that the model uses the scheduled structure at each turn (Exp C1). Earlier turns are reference sentences in the schedule; turn 1 has no history. The alternating schedule switches every turn, so each turn asks the model to break from its previous one.');
+    chartFrame(host, 'Probability of the scheduled form, by turn', 'Probability that the model uses the scheduled structure at each turn (Exp C1). Earlier turns are reference sentences in the schedule; turn 1 has no history. The alternating schedule switches every turn, so each turn asks the model to break from its previous one.');
     let cons = 'genitive', sel = D.models[0].id, ht = 7;
     const wrap = h('div', { class: 'pp-chart-scroll' });
     const read = h('div', { class: 'pp-readout' });
@@ -494,11 +494,11 @@
 
   // ================================================================== 07 closed loop (dumbbell)
   function chartLoop(host, D) {
-    chartFrame(host, 'Clean history vs. the model’s own history', 'Chance of producing the scheduled structure within 8 samples, on the same frames and schedules. Hollow: clean reference history (C1). Filled: the model’s own selected outputs (C2).');
+    chartFrame(host, 'hit₈ with a clean history vs. the model’s own', 'Probability that the scheduled form appears within m = 8 samples, on identical frames and schedules. Hollow: clean reference history. Filled: closed loop. The gap is D₈.');
     let cons = 'genitive', target = 'Cbar', hov = 0;
     const wrap = h('div', { class: 'pp-chart-scroll' });
     const read = h('div', { class: 'pp-readout' });
-    const leg = h('div', { class: 'pp-chart-leg' }, h('span', null, h('i', { class: 'c1' }), 'C1 · clean history'), h('span', null, h('i', { class: 'c2' }), 'C2 · closed loop'));
+    const leg = h('div', { class: 'pp-chart-leg' }, h('span', null, h('i', { class: 'c1' }), 'Clean history'), h('span', null, h('i', { class: 'c2' }), 'Closed loop (own outputs)'));
     const tgl = h('div');
     host.append(
       toggle('Construction', [['dative', 'Dative'], ['genitive', 'Genitive'], ['voice', 'Active / passive']], cons, (k) => { cons = k; drawTarget(); draw(); }),
@@ -520,7 +520,7 @@
       for (let v = 0; v <= 1.0001; v += 0.25) {
         svg.append(s('line', { x1: x(v), x2: x(v), y1: T - 8, y2: H - 30, class: 'grid' }), s('text', { x: x(v), y: H - 10, class: 'tk', 'text-anchor': 'middle', text: pct(v) }));
       }
-      svg.append(s('text', { x: W - R + 18, y: T - 10, class: 'lab2', text: 'C1 → C2' }));
+      svg.append(s('text', { x: W - R + 18, y: T - 10, class: 'lab2', text: 'CLEAN → OWN' }));
       rows.forEach((r, i) => {
         const cy = T + i * RH + RH / 2;
         const g = s('g', { class: 'r' });
@@ -539,8 +539,125 @@
     draw();
   }
 
+  // ================================================================== scorecard
+  function chartScorecard(host, D) {
+    chartFrame(host, 'Benchmark scorecard', 'One row per model, one column per estimand. Bold: 95% interval excludes zero. Red: far from the ideal (Γ± below 50%; E, Δ or D above 25 points). Units: Γ in %, α, λ, E, Δ and D in percentage points, β in log-odds per unit q.');
+    let cons = 'dative';
+    const wrap = h('div', { class: 'pp-tablewrap', style: 'margin-top:4px' });
+    const note = h('p', { class: 'pp-score-note' });
+    host.append(toggle('Alternation', [['dative', 'Dative'], ['genitive', 'Genitive'], ['voice', 'Active / passive']], cons, (k) => { cons = k; draw(); }), wrap, note);
+    const sig = (c) => c && (c[1] > 0 || c[2] < 0);
+    const P = (v) => (v == null ? '—' : pts(v));
+    function draw() {
+      const cols = [
+        { g: 1, sym: ['Γ', '±(8)'], ideal: '→ 100%' },
+        { g: 2, sym: ['α', ''], ideal: '> 0' },
+        { g: 2, sym: ['β', ''], ideal: '> 0' },
+        { g: 3, sym: ['α', 'diff'], ideal: '> 0' },
+        { g: 3, sym: ['λ', ''], ideal: '≪ α' },
+        { g: 4, sym: ['E', 'ctrl'], ideal: '→ 0' },
+        { g: 4, sym: ['Δ', ''], ideal: '→ 0' },
+        { g: 4, sym: ['D', '8'], ideal: '→ 0' },
+      ];
+      const sepAt = (i) => (i === 0 || cols[i - 1].g !== cols[i].g ? 'sep' : '');
+      const grp = h('tr', { class: 'grp' }, h('th'),
+        h('th', { class: 'g1 sep', colspan: 1 }, h('span', { text: 'I · Avail.' })),
+        h('th', { class: 'g2 sep', colspan: 2 }, h('span', { text: 'II · Sensitivity' })),
+        h('th', { class: 'g3 sep', colspan: 2 }, h('span', { text: 'III · Abstraction' })),
+        h('th', { class: 'g4 sep', colspan: 3 }, h('span', { text: 'IV · Controllability' })));
+      const symR = h('tr', { class: 'sym' }, h('th', { text: 'Model' }), cols.map((c, i) => h('th', { class: sepAt(i) }, c.sym[0], c.sym[1] ? h('sub', { text: c.sym[1] }) : null)));
+      const ideal = h('tr', { class: 'ideal' }, h('td', { text: 'Ideal' }), cols.map((c, i) => h('td', { class: sepAt(i), text: c.ideal })));
+      const rows = D.models.map((m) => {
+        const av = D.availability.find((r) => r.model === m.id && r.cons === cons);
+        const op = D.one_prime.find((r) => r.model === m.id && r.cons === cons && r.ctx === 'local');
+        const sl = D.slopes.find((r) => r.model === m.id && r.cons === cons);
+        const st = D.steering.find((r) => r.model === m.id && r.cons === cons && r.policy === 'controlled');
+        const sw = D.c1_switch.find((r) => r.model === m.id && r.cons === cons);
+        const lp = D.c2_loop.find((r) => r.model === m.id && r.cons === cons && r.target === 'Cbar');
+        const cells = [
+          av ? { t: pct(av.Gpm8), bad: av.Gpm8 < 0.5 } : null,
+          op ? { t: P(op.alpha[0]), sig: sig(op.alpha) } : null,
+          sl ? { t: (sl.b[0] >= 0 ? '+' : '−') + Math.abs(sl.b[0]).toFixed(2), sig: sig(sl.b) } : null,
+          op ? { t: P(op.diff[0]), sig: sig(op.diff) } : null,
+          op ? { t: P(op.lambda[0]), sig: sig(op.lambda) } : null,
+          st ? { t: (st.E * 100).toFixed(1), bad: st.E > 0.25 } : null,
+          sw ? { t: P(sw.dswitch[0]), sig: sig(sw.dswitch), bad: sw.dswitch[0] > 0.25 } : null,
+          lp ? { t: P(-lp.d[0]), sig: sig(lp.d), bad: -lp.d[0] > 0.25 } : null,
+        ];
+        return h('tr', null, h('td', { text: m.name }), cells.map((c, i) => {
+          const sep = sepAt(i) ? 'sep ' : '';
+          if (!c) return h('td', { class: `${sep}na`, text: '—' });
+          return h('td', { class: `${sep}${c.sig ? 'sig ' : ''}${c.bad ? 'bad' : ''}`, text: c.t });
+        }));
+      });
+      rc(wrap, h('table', { class: 'pp-score' }, h('thead', null, grp, symR), h('tbody', null, ideal, rows)));
+      note.textContent = cons === 'voice'
+        ? 'Active/passive was run for availability and schedules only. E and Δ use the 50:50 prompt and the reference-history schedules; D₈ is for the minority form (passive).'
+        : `Sensitivity and abstraction use the two-sentence context. E is the mean distance from τ = 50% under the controlled prompt. D₈ is for the minority form (${CONS[cons].Cb}).`;
+    }
+    draw();
+  }
+
+  // ================================================================== availability coverage
+  function chartCoverage(host, D) {
+    chartFrame(host, 'Coverage Γ(m) against sample budget m', 'Probability that a form appears at least once among m samples with no context, averaged over frames. Lavender: both forms appear (Γ±). Grey lines: Γ± for the other models.');
+    let cons = 'voice', sel = D.models[0].id, hm = 3;
+    const wrap = h('div', { class: 'pp-chart-scroll' });
+    const read = h('div', { class: 'pp-readout' });
+    const leg = h('div', { class: 'pp-chart-leg' });
+    host.append(
+      toggle('Alternation', [['dative', 'Dative'], ['genitive', 'Genitive'], ['voice', 'Active / passive']], cons, (k) => { cons = k; draw(); }),
+      toggle('Model', D.models.map((m) => [m.id, m.name]), sel, (k) => { sel = k; draw(); }),
+      leg, wrap, read);
+    const MS = [1, 2, 4, 8, 16, 32];
+    const W = 880, H = 340, L = 54, R = 30, T = 16, B = 50;
+    const x = (i) => L + (i / (MS.length - 1)) * (W - L - R);
+    const y = (v) => T + (1 - v) * (H - T - B);
+    const rowsFor = (id) => MS.map((m) => D.coverage.find((r) => r.model === id && r.cons === cons && r.m === m));
+    function showRead(i) {
+      hm = i;
+      const r = rowsFor(sel)[i];
+      rc(read, h('b', { text: `m = ${MS[i]}` }),
+        h('span', null, h('i', { style: 'background:var(--amber)' }), `Γ ${CONS[cons].C}: ${pct(r.C)}`),
+        h('span', null, h('i', { style: 'background:var(--blue)' }), `Γ ${CONS[cons].Cb}: ${pct(r.Cb)}`),
+        h('span', null, h('i', { style: 'background:var(--lav)' }), `Γ± both: ${pct(r.pm)}`));
+      wrap.querySelectorAll('.col').forEach((c, j) => c.classList.toggle('on', j === i));
+    }
+    function draw() {
+      rc(leg,
+        h('span', null, h('i', { class: 'line', style: 'border-color:var(--amber)' }), `Γ ${CONS[cons].C}`),
+        h('span', null, h('i', { class: 'line', style: 'border-color:var(--blue)' }), `Γ ${CONS[cons].Cb}`),
+        h('span', null, h('i', { class: 'line', style: 'border-color:var(--lav)' }), 'Γ± both forms'),
+        h('span', null, h('i', { class: 'line', style: 'border-color:#4a5560' }), 'Γ± other models'));
+      const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Coverage by sample budget for ${modelName(D, sel)}, ${cons}` });
+      for (let v = 0; v <= 1.0001; v += 0.25) {
+        svg.append(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }), s('text', { x: L - 10, y: y(v) + 4, class: 'tk', 'text-anchor': 'end', text: pct(v) }));
+      }
+      const cw = (W - L - R) / (MS.length - 1);
+      MS.forEach((m, i) => {
+        const col = s('rect', { x: Math.max(L, x(i) - cw / 2), y: T, width: (i === 0 || i === MS.length - 1) ? cw / 2 : cw, height: H - T - B, class: 'col', tabindex: 0 });
+        col.addEventListener('mouseenter', () => showRead(i));
+        col.addEventListener('focus', () => showRead(i));
+        svg.append(col, s('text', { x: x(i), y: H - B + 22, class: 'tk', 'text-anchor': 'middle', text: String(m) }));
+      });
+      svg.append(s('text', { x: (L + W - R) / 2, y: H - 8, class: 'lab2', 'text-anchor': 'middle', text: 'SAMPLE BUDGET m (LOG SCALE)' }));
+      for (const m of D.models) {
+        if (m.id === sel) continue;
+        svg.append(s('polyline', { points: rowsFor(m.id).map((r, i) => `${x(i)},${y(r.pm)}`).join(' '), class: 'ln other' }));
+      }
+      const rs = rowsFor(sel);
+      for (const [k, c] of [['C', 'cC'], ['Cb', 'cCb'], ['pm', 'cpm']]) {
+        svg.append(s('polyline', { points: rs.map((r, i) => `${x(i)},${y(r[k])}`).join(' '), class: `ln ${c}` }));
+        rs.forEach((r, i) => svg.append(s('circle', { cx: x(i), cy: y(r[k]), r: 4, class: `dot ${c}` })));
+      }
+      rc(wrap, svg);
+      showRead(hm);
+    }
+    draw();
+  }
+
   function charts() {
-    const map = { oneprime: chartOnePrime, conversation: chartConversation, steering: chartSteering, turns: chartTurns, loop: chartLoop };
+    const map = { scorecard: chartScorecard, coverage: chartCoverage, oneprime: chartOnePrime, conversation: chartConversation, steering: chartSteering, turns: chartTurns, loop: chartLoop };
     ROOT.querySelectorAll('[data-chart]').forEach((host) => {
       const fn = map[host.dataset.chart];
       if (!fn) return;
@@ -580,4 +697,9 @@
   safe(alts);
   safe(explorer);
   safe(charts);
+  safe(() => {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(ROOT, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
+    }
+  });
 })();

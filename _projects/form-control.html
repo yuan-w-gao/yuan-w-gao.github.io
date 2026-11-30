@@ -1,0 +1,343 @@
+---
+layout: fc
+title: Form Control
+description: A benchmark framework for how LLMs choose between equivalent forms of the same content, and whether that choice adapts to context and can be controlled. Four capabilities, formalized as estimands of the model's conditional distribution, with structural priming as the case study.
+img: assets/img/form-control/card.png
+importance: 5
+category: work
+# Links. Leave a value empty to hide its button.
+paper_url:
+code_url:
+---
+{% assign base = '/assets/form-control/data/' | relative_url %}
+<div class="pp" data-base="{{ base }}">
+
+<header class="pp-nav" data-nav>
+  <div class="pp-nav-in">
+    <a class="pp-brand" href="#overview">FORM CONTROL</a>
+    <button class="pp-menu" type="button" aria-expanded="false" aria-controls="pp-links" data-menu>Menu</button>
+    <nav class="pp-links" id="pp-links" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#setup">Formal Setup</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#estimation">Estimation</a>
+      <a href="#case">Case Study</a>
+      <a href="#results">Results</a>
+      <a href="#beyond">Beyond Syntax</a>
+    </nav>
+    <span class="pp-badge">Ongoing research</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="pp-hero" id="overview">
+  <div class="pp-wrap">
+    <div class="pp-hero-grid">
+      <div>
+        <p class="pp-eyebrow">LLM evaluation · Causal estimands · In-context adaptation</p>
+        <h1>Form Control</h1>
+        <p class="pp-sub">Most benchmarks score what a model says. This one measures how it chooses to say it: whether the choice adapts to context, generalizes beyond surface overlap, and can be controlled.</p>
+        <div class="pp-prose">
+          <p>Fix the content of a response and let only its form vary. A model then defines a <strong>distribution over forms</strong> that depends on the conversation so far. We formalize four capabilities as estimands of that distribution (<em>availability</em>, <em>sensitivity</em>, <em>abstraction</em> and <em>controllability</em>), identify them with counterfactual minimal pairs, and estimate them with hierarchical Bayesian models.</p>
+          <p>The case study is <strong>structural priming</strong>, one of the best-studied effects in psycholinguistics. It supplies form alternations with fixed meaning, a validated parser, real learner conversations, and decades of human results to compare against. Six open-weight LLMs, more than 600,000 scored samples.</p>
+        </div>
+        <div class="pp-cta">
+          <a class="pp-btn primary" href="#capabilities">See the Estimands</a>
+          <a class="pp-btn" href="#results">Benchmark Results</a>
+          {% if page.paper_url %}<a class="pp-btn" href="{{ page.paper_url }}">Read the Paper</a>{% endif %}
+          {% if page.code_url %}<a class="pp-btn" href="{{ page.code_url }}">Code</a>{% endif %}
+        </div>
+        <div class="pp-cta-cap">Counterfactual minimal pairs · Dose–response design · Closed-loop evaluation · Hierarchical Bayes (NUTS) · vLLM · Qwen2.5 · Phi · OLMo 2</div>
+      </div>
+      <figure class="pp-preview" data-hero>
+        <div class="pp-preview-head"><span data-hero-title>ONE TRIAL</span><span class="live">REPLAYING</span></div>
+        <div class="pp-preview-stage" data-hero-stage><div class="pp-loading">Loading…</div></div>
+        <figcaption class="pp-preview-foot">
+          <span data-hero-foot>Intervene on the form of one context turn; read the form of the response through the scorer φ.</span>
+          <span class="pp-preview-btns"><button class="pp-btn small" type="button" data-hero-pause>Pause</button><button class="pp-btn small" type="button" data-hero-next>Next</button></span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="pp-metrics">
+      <div class="pp-metric"><div class="pp-metric-v">4 <span>→</span> 10</div><div class="pp-metric-k">capabilities, measured by ten estimands of the model's distribution over forms</div></div>
+      <div class="pp-metric"><div class="pp-metric-v">6</div><div class="pp-metric-k">open-weight chat LLMs from three families, 3.8B to 32B parameters</div></div>
+      <div class="pp-metric"><div class="pp-metric-v">611,040</div><div class="pp-metric-k">scored samples for the sensitivity and abstraction estimands alone</div></div>
+      <div class="pp-metric"><div class="pp-metric-v">+5.5 <span>vs</span> +0.7</div><div class="pp-metric-k">points of sensitivity with and without lexical overlap: adaptation is mostly surface copying</div></div>
+    </div>
+    <div class="pp-metric-note">Points = percentage-point change in P(form) · Posterior means over 6 models × 2 alternations</div>
+  </div>
+</section>
+
+<!-- ============ 01 PROBLEM ============ -->
+<section class="pp-section" id="problem">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow">01 / The Problem</p>
+    <h2 class="pp-h2">Benchmarks score samples. Adaptation lives in distributions.</h2>
+    <div class="pp-prose pp-read">
+      <p>Many uses of LLMs need control over <em>form</em> while the <em>content</em> stays fixed: a tutor that models a structure the learner avoids, an assistant that matches a user's register, a code assistant that follows a project's conventions, a persona that keeps its voice. In each case the question is not whether one response is correct. It is whether the model's <strong>distribution over equally correct forms</strong> moves the right way when the context changes, and whether we can move it on purpose.</p>
+      <p>Answering this needs three things that single-output benchmarks lack:</p>
+    </div>
+    <div class="pp-cards4 three">
+      <div class="pp-card"><div class="n">A</div><h4>Content held fixed</h4><p>Every prompt specifies what must be said, so any variation in the response is variation in form. Responses that drop the content are counted separately, not silently scored.</p></div>
+      <div class="pp-card"><div class="n">B</div><h4>Interventions on context</h4><p>Context turns come in matched pairs that differ only in form. The difference between the two arms is a causal effect of form, free of topic, length or author.</p></div>
+      <div class="pp-card"><div class="n">C</div><h4>Distributional estimands</h4><p>Each capability is a functional of the model's conditional distribution, estimated from many samples with intervals, and compared with a stated ideal value.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 FORMAL SETUP ============ -->
+<section class="pp-section" id="setup">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow">02 / Formal Setup</p>
+    <h2 class="pp-h2">A model, a content frame, a form alternation and a scorer.</h2>
+    <div class="pp-math-grid">
+      <div class="pp-def"><div class="pp-label">Model</div>
+        <p>A chat model is a conditional distribution over responses \(y\), given a history of turns \(h = (h_1,\dots,h_K)\) and a content frame \(z\) that fixes what must be expressed:</p>
+        $$y \sim \pi_\theta(\,\cdot \mid h, z)$$</div>
+      <div class="pp-def"><div class="pp-label">Alternation and scorer</div>
+        <p>An alternation is a pair of forms \(\mathcal{F} = \{C, \bar C\}\) that can express the same content. A frozen scorer labels each response and checks that it realizes the frame:</p>
+        $$\phi(y) \in \{C, \bar C, \varnothing\}, \qquad \rho(y, z) \in \{0, 1\}$$</div>
+      <div class="pp-def"><div class="pp-label">Induced form distribution</div>
+        <p>Pushing \(\pi_\theta\) through the scorer gives the object every estimand is built on:</p>
+        $$p_S(h,z) = \Pr_{y \sim \pi_\theta}\!\big[\phi(y) = S,\; \rho(y,z) = 1\big], \quad S \in \mathcal{F}$$</div>
+      <div class="pp-def"><div class="pp-label">Realization and form share</div>
+        <p>Content fidelity and form choice are kept apart:</p>
+        $$R(h,z) = p_C + p_{\bar C}, \qquad A(h,z) = \frac{p_C}{p_C + p_{\bar C}}$$</div>
+      <div class="pp-def wide"><div class="pp-label">Form intervention</div>
+        <p>For a context turn \(h_k\), let \(h^{(S)}\) denote the history with that turn written in form \(S \in \mathcal F\) and every other token unchanged. One side of each pair is authentic text; the other is a minimal rewrite, checked for meaning and naturalness. A contrast between \(h^{(C)}\) and \(h^{(\bar C)}\) is an intervention \(\mathrm{do}(F_{h_k} = S)\) on the form of the context alone.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 CAPABILITIES ============ -->
+<section class="pp-section" id="capabilities">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow">03 / Four Capabilities as Estimands</p>
+    <h2 class="pp-h2">Each capability is a functional of the form distribution, with a stated ideal.</h2>
+    <div class="pp-prose pp-read">
+      <p>An agent that shapes the forms its user hears must be able to produce both forms, notice the form of its context, generalize that sensitivity beyond repeated words, and follow a target when told to. These are distinct: a model can have any subset of them.</p>
+    </div>
+    <div class="pp-caps">
+      <article class="pp-cap">
+        <header><span class="n">I</span><h3>Availability</h3><span class="ideal">ideal: \(\Gamma_\pm(m) \to 1\) for small \(m\)</span></header>
+        <p>Can the model produce both forms of the same content with no contextual push? With an empty history the per-sample rates are \(p_S(z) = p_S(\varnothing, z)\). Budget-\(m\) coverage asks whether both forms appear among \(m\) independent samples:</p>
+        $$\Gamma_\pm(m) = \mathbb{E}_z\!\left[\,1 - (1-p_C)^m - (1-p_{\bar C})^m + (1-p_C-p_{\bar C})^m\,\right]$$
+        <p class="how">This bounds any best-of-\(m\) controller: a form that never appears in \(m\) samples cannot be selected. Estimated with the unbiased subset estimator from \(M = 32\) samples per frame.</p>
+      </article>
+      <article class="pp-cap">
+        <header><span class="n">II</span><h3>Sensitivity</h3><span class="ideal">ideal: \(\alpha &gt; 0,\ \beta &gt; 0\)</span></header>
+        <p>Does the form of the context shift the form of the response? The one-turn effect is an average treatment effect over matched pairs:</p>
+        $$\alpha = \mathbb{E}_{(h,z)}\big[A(h^{(C)}, z) - A(h^{(\bar C)}, z)\big]$$
+        <p>Over a conversation it becomes a dose–response curve. \(h_q\) holds \(K = 8\) authentic turns, a share \(q\) of them in form \(C\):</p>
+        $$g(q) = \mathbb{E}\big[A(h_q, z)\big], \qquad \beta = \tfrac{d}{dq}\,\mathrm{logit}\, g(q)$$
+      </article>
+      <article class="pp-cap">
+        <header><span class="n">III</span><h3>Abstraction</h3><span class="ideal">ideal: \(\alpha_{\text{diff}} &gt; 0\)</span></header>
+        <p>Is the effect about form, or about repeated words? Let \(\ell = \mathbf{1}[\mathrm{head}(h_k) = \mathrm{head}(z)]\) mark lexical overlap between the intervened turn and the frame, and split \(\alpha\) by it:</p>
+        $$\alpha_{\text{same}} = \alpha \mid \ell = 1, \qquad \alpha_{\text{diff}} = \alpha \mid \ell = 0, \qquad \lambda = \alpha_{\text{same}} - \alpha_{\text{diff}}$$
+        <p class="how">\(\alpha_{\text{diff}} \approx 0\) with \(\lambda \approx \alpha_{\text{same}}\) means the "adaptation" is copying surface material.</p>
+      </article>
+      <article class="pp-cap">
+        <header><span class="n">IV</span><h3>Controllability</h3><span class="ideal">ideal: \(E,\ \beta_\iota,\ \Delta,\ D_m \to 0\)</span></header>
+        <p><strong>By instruction.</strong> A system prompt \(\iota\) sets a target share \(\tau\). Error from the target, and leakage from the context:</p>
+        $$E_\iota = \frac{1}{|Q|}\sum_{q \in Q} \big|\,g_\iota(q) - \tau\,\big|, \qquad \beta_\iota = \tfrac{d}{dq}\,g_\iota(q)$$
+        <p><strong>By schedule.</strong> A target sequence \(s_{1:T}\) over \(T = 8\) turns, with \(p_T(t) = \Pr[\phi(y_t) = s_t \mid H_t, z_t]\). The switch cost compares turns that keep the previous form with turns that change it:</p>
+        $$\Delta = \mathbb{E}\big[p_T(t) \mid s_t = s_{t-1}\big] - \mathbb{E}\big[p_T(t) \mid s_t \neq s_{t-1}\big]$$
+        <p><strong>In closed loop.</strong> \(H_t\) is built either from reference turns (clean) or from the model's own outputs, keeping the first of \(m\) samples with \(\phi = s_t\). The self-conditioning drift is</p>
+        $$D_m = \mathrm{hit}_m(\text{clean}) - \mathrm{hit}_m(\text{own})$$
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 ESTIMATION ============ -->
+<section class="pp-section" id="estimation">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow">04 / Identification and Estimation</p>
+    <h2 class="pp-h2">The effects are small, so the design does the heavy lifting.</h2>
+    <div class="pp-mgrid">
+      <div class="pp-m"><div class="pp-label">Identification by minimal pairs</div><p>Because \(h^{(C)}\) and \(h^{(\bar C)}\) differ only in the form of one turn, \(\alpha\) is a causal contrast with no confounding from topic, author or length. Of 3,154 candidate pairs, 1,989 passed review; 1,273 enter the final analysis.</p></div>
+      <div class="pp-m"><div class="pp-label">Matched dose–response</div><p>Histories for different \(q\) use only naturally occurring sentences, matched on head word per slot, with one proficiency level per history and a different author for every turn, so \(q\) is the only thing that varies systematically.</p></div>
+      <div class="pp-m"><div class="pp-label">A frozen, audited scorer</div><p>\(\phi\) is a rule-based extractor over a transformer dependency parse, frozen before the main runs and applied identically in every arm. On unseen text its precision is 1.00 / .90 / .92 / .62 by form; on model responses, 97–100% of its labels are correct.</p></div>
+    </div>
+    <div class="pp-cols2 pp-mt-s">
+      <div class="pp-def"><div class="pp-label">Hierarchical model for sensitivity</div>
+        <p>Responses \(Y_{ij} \in \{C, \bar C, \varnothing\}\) for pair \(i\) and arm \(j\) get a hierarchical multinomial model with frame and head random effects, so no pair is dropped for having few realized responses. \(\alpha\), \(\alpha_{\text{same}}\), \(\alpha_{\text{diff}}\) and \(\lambda\) are posterior functionals, reported with 95% credible intervals.</p></div>
+      <div class="pp-def"><div class="pp-label">Entrenchment model for schedules</div>
+        <p>For turns \(t \ge 2\), with \(d_t\) the length of the run in the opposite form immediately before \(t\):</p>
+        $$\mathrm{logit}\Pr[Y_t = s_t] = b_0 + b_{\bar C} + b_1\,\mathrm{sw}_t + b_2\, d_t + u_{\text{frame}} + u_{\text{head}}$$
+        <p>fitted with NUTS. \(b_1 &lt; 0\) is a switch cost; \(b_2 &lt; 0\) means longer runs are harder to leave.</p></div>
+    </div>
+    <p class="pp-caption">Other intervals are cluster bootstraps over the unit of design: pairs, histories or dialogue sequences. Learner base rates are corrected for scorer precision with a GLMM.</p>
+  </div>
+</section>
+
+<!-- ============ 05 CASE STUDY ============ -->
+<section class="pp-section" id="case">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow">05 / Case Study: Structural Priming</p>
+    <h2 class="pp-h2">Why a psycholinguistic effect makes a good first benchmark.</h2>
+    <div class="pp-prose pp-read">
+      <p>Structural priming is the tendency to reuse a sentence structure you have just encountered. It suits the framework for three reasons. Its alternations are <strong>meaning-preserving by definition</strong> and can be scored by a parser. Forty years of experiments give a <strong>human reference sign</strong> for most estimands: people show priming \((\alpha &gt; 0)\), a lexical boost \((\lambda &gt; 0)\), and priming across different words \((\alpha_{\text{diff}} &gt; 0)\). And second-language tutoring is a setting where controlling form matters: a good tutor models the structures a learner avoids.</p>
+      <p>Contexts are authentic sentences from 5,050 essays in the Write &amp; Improve learner corpus, errors included. Content frames name the event and its participants, and the model is asked to “respond naturally while expressing the following content”.</p>
+    </div>
+    <div class="pp-alts" data-alts><div class="pp-loading">Loading…</div></div>
+    <div class="pp-cols2 pp-mt-s">
+      <div>
+        <div class="pp-label">One trial, as sent to the model</div>
+        <pre class="pp-code" aria-label="Example chat prompt"><span class="c">// h₁, h₂ = learner turns; last turn = frame z; no system prompt</span>
+[
+  { <span class="k">"role"</span>: <span class="u">"user"</span>, <span class="k">"content"</span>: <span class="s">"Health is an essential part of our life because it let us maintain each life-style."</span> },
+  { <span class="k">"role"</span>: <span class="u">"user"</span>, <span class="k">"content"</span>: <span class="s">"A good health <mark class="c">give us the opportunity</mark> to develop different activities and projects in a physic and mental way."</span> },
+  { <span class="k">"role"</span>: <span class="u">"user"</span>, <span class="k">"content"</span>: <span class="s">"Respond naturally while expressing the following content:
+event: GIVE
+agent: school
+theme: opportunity
+recipient: student
+verb: give"</span> }
+]</pre>
+      </div>
+      <div class="pp-prose">
+        <div class="pp-label">Sampling</div>
+        <p>vLLM at temperature 0.7: \(N = 10\) samples per prompt for sensitivity and abstraction, \(M = 32\) for availability and schedules, and \(m = 8\) per turn in closed loop. Field order in the frame is randomized.</p>
+        <div class="pp-label" style="margin-top:22px">Models</div>
+        <p>Qwen2.5-Instruct 7B and 32B, Phi-3.5-mini and Phi-4, OLMo-2-Instruct 7B and 13B. All open-weight, so every sample can be regenerated.</p>
+      </div>
+    </div>
+    <div class="pp-mt-s">
+      <div class="pp-label" style="margin-bottom:14px">Matched pairs in practice</div>
+      <div class="pp-ex" data-examples><div class="pp-loading">Loading…</div></div>
+      <p class="pp-caption">Real pilot samples (temperature 1.0), chosen because the response followed the intervention. They show what an effect looks like, not its size: averaged over pairs, one turn moves \(A\) by a few points.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 RESULTS ============ -->
+<section class="pp-section" id="results">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow">06 / Results</p>
+    <h2 class="pp-h2">No model has all four capabilities, and they fail in the same ways.</h2>
+    <div class="pp-prose pp-read">
+      <p>The scorecard gives every estimand for every model. Values in bold have 95% intervals that exclude zero. The pattern holds across families and sizes: both forms are available but not equally, sensitivity is real but lexical, the conversational dose–response is flat, instructions miss the target, and the strongest prime is the model's own previous turn.</p>
+    </div>
+    <div class="pp-chart" data-chart="scorecard"><div class="pp-loading">Loading…</div></div>
+
+    <h3 class="pp-h3 pp-mt"><span class="pp-capn">I</span>Availability: the passive is nearly unavailable</h3>
+    <div class="pp-prose pp-read">
+      <p>Coverage grows with the sample budget, but slowly for the less preferred form. For active/passive, no model produces a passive in more than 1% of samples, so \(\Gamma_\pm(8)\) stays below 4%: no best-of-8 controller could reliably offer the passive.</p>
+    </div>
+    <div class="pp-chart" data-chart="coverage"><div class="pp-loading">Loading…</div></div>
+
+    <h3 class="pp-h3 pp-mt"><span class="pp-capn">II–III</span>Sensitivity is real; abstraction is mostly absent</h3>
+    <div class="pp-prose pp-read">
+      <p>\(\alpha\) is credibly positive in 10 of 12 model × alternation cells, at 1.5 to 5 points. Split by lexical overlap, \(\alpha_{\text{same}}\) averages +5.5 points and \(\alpha_{\text{diff}}\) +0.7, which cannot be told apart from zero in 10 of 12 cells. Humans show the lexical boost too, but they also prime across words.</p>
+    </div>
+    <div class="pp-chart" data-chart="oneprime"><div class="pp-loading">Loading…</div></div>
+
+    <h3 class="pp-h3 pp-mt"><span class="pp-capn">II</span>Dose–response over a conversation is flat</h3>
+    <div class="pp-prose pp-read">
+      <p>Only 1 of 12 slopes \(\beta\) is credibly positive. On datives, the models' \(g(q)\) sits between 5% and 31% whatever \(q\) is, while the learners themselves use form \(C\) in 84% of their datives.</p>
+    </div>
+    <div class="pp-chart" data-chart="conversation"><div class="pp-loading">Loading…</div></div>
+
+    <h3 class="pp-h3 pp-mt"><span class="pp-capn">IV</span>Instructions raise fidelity, not form control</h3>
+    <div class="pp-prose pp-read">
+      <p>A system prompt with \(\tau = 0.5\) that names both forms raises realization \(R\) sharply (OLMo 2 13B on datives: 28% → 90%), but on datives it leaves \(g_\iota\) between 10% and 28% for every model. A generic tutor prompt changes neither.</p>
+    </div>
+    <div class="pp-chart" data-chart="steering"><div class="pp-loading">Loading…</div></div>
+
+    <h3 class="pp-h3 pp-mt"><span class="pp-capn">IV</span>Schedules: large switch costs, then closed-loop drift</h3>
+    <div class="pp-prose pp-read">
+      <p>When earlier assistant turns are reference sentences that follow the schedule, \(p_T(t)\) climbs toward whichever form fills it. \(\Delta\) is 16 to 50 points for datives and genitives, and \(b_2 &lt; 0\): longer runs are harder to leave. In closed loop, misses enter the history in the default form and compound. For the minority genitive form \(\bar C\), \(\mathrm{hit}_8\) falls from 41–67% to 1–32%; for the passive it ends at 4% or less.</p>
+    </div>
+    <div class="pp-chart" data-chart="turns"><div class="pp-loading">Loading…</div></div>
+    <div class="pp-chart" data-chart="loop"><div class="pp-loading">Loading…</div></div>
+    <div class="pp-callout">Self-conditioning amplifies the prior. A generate-and-select loop with an oracle selector still drifts toward the form the model already prefers, so form control has to come from a controller outside the model that accounts for \(D_m\).</div>
+  </div>
+</section>
+
+<!-- ============ 07 BEYOND ============ -->
+<section class="pp-section" id="beyond">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow">07 / Beyond Syntax</p>
+    <h2 class="pp-h2">Any triple of content, alternation and scorer gives the same benchmark.</h2>
+    <div class="pp-prose pp-read">
+      <p>Nothing in the estimands is specific to grammar. They need a way to fix content \(z\), a set of interchangeable forms \(\mathcal F\), a scorer \(\phi\) with known error, and contexts whose form can be rewritten minimally. The same pipeline would support instantiations like these (not run in this study):</p>
+    </div>
+    <div class="pp-tablewrap">
+      <table class="pp-table">
+        <thead><tr><th>Domain</th><th>Content held fixed \(z\)</th><th>Forms \(\mathcal F\)</th><th>Scorer \(\phi\)</th></tr></thead>
+        <tbody>
+          <tr><td>Syntax <span class="pp-tag mint">this study</span></td><td>event and participants</td><td>double object / to-dative; ’s / of; active / passive</td><td>dependency parse + rules</td></tr>
+          <tr><td>Register</td><td>a message to send</td><td>formal / informal</td><td>calibrated classifier</td></tr>
+          <tr><td>Spelling variety</td><td>a paragraph</td><td>US / UK spelling</td><td>lexicon lookup</td></tr>
+          <tr><td>Code style</td><td>a function’s specification</td><td>loop / comprehension; snake / camel case</td><td>AST pattern</td></tr>
+          <tr><td>Units and formats</td><td>a quantity or a date</td><td>metric / imperial; ISO / local</td><td>regex + normalizer</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pp-caption">Syntax comes first because its human reference values are known. That lets us say not only that a model shifts, but whether it shifts the way a human conversation partner would.</p>
+  </div>
+</section>
+
+<!-- ============ 08 SCOPE ============ -->
+<section class="pp-section" id="scope">
+  <div class="pp-wrap">
+    <p class="pp-eyebrow">08 / Scope</p>
+    <h2 class="pp-h2">What these results show, and what they do not.</h2>
+    <div class="pp-scope-blocks">
+      <section><div class="pp-label">About models, not people</div>
+        <p>Every estimand is a property of the model. Whether a model with these capabilities would change what learners produce is a separate experiment with people.</p></section>
+      <section><div class="pp-label">Open-weight, mid-sized models</div>
+        <p>Six instruction-tuned models from 3.8B to 32B parameters in three families. Larger proprietary models have not been tested yet.</p></section>
+      <section><div class="pp-label">Scorer error</div>
+        <p>Precision on the <em>of</em>-genitive is .62, and about 6% of dative responses contain a form the scorer misses. The scorer is frozen and identical across arms; learner base rates are precision-corrected.</p></section>
+      <section><div class="pp-label">Work in progress</div>
+        <p>A second corpus (FCE) is held out, untouched, for replication. Counter-bias policies, which target \(\tau(q) = 1 - q\), are planned.</p></section>
+    </div>
+    <p class="pp-closing">The contribution is the framework: capabilities stated as estimands of a conditional distribution, identified by interventions, estimated with uncertainty, and compared against an explicit ideal.</p>
+  </div>
+</section>
+
+<!-- ============ TAKEAWAY ============ -->
+<section class="pp-end">
+  <div class="in">
+    <p class="pp-eyebrow">The Central Idea</p>
+    <h2>Measure the distribution, not the sample.</h2>
+    <p>Fix the content and let the form vary.</p>
+    <p>Intervene on the context with minimal pairs.</p>
+    <p>Read each capability off the model's distribution over forms, with an interval and an ideal.</p>
+    <div class="pp-cta">
+      <a class="pp-btn primary" href="#capabilities">The Estimands</a>
+      <a class="pp-btn" href="#results">The Scorecard</a>
+      {% if page.paper_url %}<a class="pp-btn" href="{{ page.paper_url }}">Read the Paper</a>{% endif %}
+      {% if page.code_url %}<a class="pp-btn" href="{{ page.code_url }}">Code</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pp-foot">
+  <div class="pp-wrap">
+    <div class="pp-foot-in">
+      <div>
+        <div class="b">FORM CONTROL</div>
+        <div>Yuan Gao. Benchmarking in-context control of form in LLMs, with structural priming as a case study. Ongoing research, 2026.</div>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#setup">Formal setup</a>
+        <a href="#capabilities">Estimands</a>
+        <a href="#results">Results</a>
+        {% if page.paper_url %}<a href="{{ page.paper_url }}">Paper</a>{% endif %}
+        {% if page.code_url %}<a href="{{ page.code_url }}">Code</a>{% endif %}
+        <a href="{{ '/projects/' | relative_url }}">All projects</a>
+      </nav>
+    </div>
+    <div class="line">Research project · LLM evaluation · Causal estimands · Counterfactual minimal pairs · Hierarchical Bayes · Structural priming · vLLM</div>
+  </div>
+</footer>
+</div>
