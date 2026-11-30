@@ -428,6 +428,11 @@ ninja.data = [{
           description: "A neuro-symbolic agent that discovers hidden world mechanisms by keeping competing executable hypotheses and choosing the experiments that tell them apart.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/learning-the-rules/";
+            },},{id: "projects-learning-to-speak",
+          title: 'Learning to Speak',
+          description: "A computational simulation of how children learn to put meaning into words. A graph grammar links meanings to sentences; statistical learning from meanings alone tunes it as well as a supervised oracle.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/learning-to-speak/";
             },},{id: "projects-neural-graph-grammars",
           title: 'Neural Graph Grammars',
           description: "Neuro-symbolic generative models of graphs. A symbolic graph grammar guarantees that every output is well formed; neural networks decide which rules to use, with exact inference over every derivation.",
@@ -435,7 +440,7 @@ ninja.data = [{
               window.location.href = "/projects/neural-graph-grammars/";
             },},{id: "projects-universal-guided-grammar-induction",
           title: 'Universal-Guided Grammar Induction',
-          description: "A neuro-symbolic grammar learner. Linguistic universals, compiled into rule schemata, decide which grammars can exist; a neural estimator learns from raw child-directed speech which of them are used.",
+          description: "Put knowledge in the hypothesis space, not the parameters. A 91-symbol neuro-symbolic grammar learner, trained on one CPU, beats neural grammar inducers with up to 22× more symbols, and every prior it uses can be switched off and tested.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/universal-grammar-induction/";
             },},{id: "teachings-data-science-fundamentals",
