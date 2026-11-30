@@ -428,6 +428,16 @@ ninja.data = [{
           description: "A neuro-symbolic agent that discovers hidden world mechanisms by keeping competing executable hypotheses and choosing the experiments that tell them apart.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/learning-the-rules/";
+            },},{id: "projects-neural-graph-grammars",
+          title: 'Neural Graph Grammars',
+          description: "Neuro-symbolic generative models of graphs. A symbolic graph grammar guarantees that every output is well formed; neural networks decide which rules to use, with exact inference over every derivation.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/neural-graph-grammars/";
+            },},{id: "projects-universal-guided-grammar-induction",
+          title: 'Universal-Guided Grammar Induction',
+          description: "A neuro-symbolic grammar learner. Linguistic universals, compiled into rule schemata, decide which grammars can exist; a neural estimator learns from raw child-directed speech which of them are used.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/universal-grammar-induction/";
             },},{id: "teachings-data-science-fundamentals",
           title: 'Data Science Fundamentals',
           description: "This course covers the foundational aspects of data science, including data collection, cleaning, analysis, and visualization. Students will learn practical skills for working with real-world datasets.",
