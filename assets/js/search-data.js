@@ -425,7 +425,7 @@ ninja.data = [{
           description: "",
           section: "News",},{id: "projects-learning-the-rules",
           title: 'Learning the Rules',
-          description: "Neuro-symbolic exploration in interactive worlds",
+          description: "A neuro-symbolic agent that discovers hidden world mechanisms by keeping competing executable hypotheses and choosing the experiments that tell them apart.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/learning-the-rules/";
             },},{id: "teachings-data-science-fundamentals",
